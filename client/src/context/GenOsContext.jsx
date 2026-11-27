@@ -1,29 +1,82 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { apiRequest, getStoredToken, setStoredToken } from '../lib/api.js';
 
 const GenOsContext = createContext(null);
 
-const DEFAULT_THEME = {
-  id: 'default',
-  label: 'GenOS Studio Dark',
+const STUDIO_DARK = {
+  id: 'default-dark',
+  label: 'Studio Midnight',
   mode: 'dark',
-  bgCanvas: '#0c101b',
-  bgSurface: '#131929',
-  bgElevated: '#1b2338',
-  textPrimary: '#f1f5ff',
-  textMuted: '#9aa7c7',
-  accent: '#6c8cff',
-  accentSoft: 'rgba(108, 140, 255, 0.16)',
-  border: '#27324f',
+  bgCanvas: '#090d16',
+  bgSurface: '#111827',
+  bgElevated: '#1a2234',
+  textPrimary: '#f8fafc',
+  textMuted: '#94a3b8',
+  accent: '#7c8cff',
+  accentSecondary: '#c084fc',
+  accentSoft: 'rgba(124, 140, 255, 0.15)',
+  border: 'rgba(148, 163, 184, 0.18)',
+  shadow: '0 14px 34px -12px rgba(0, 0, 0, 0.5)',
   fontDisplay: "'Space Grotesk', system-ui, sans-serif",
   fontBody: "'Inter', system-ui, sans-serif",
-  radius: '16px',
+  radius: '20px',
   texture: 'neural-glow',
 };
+
+const STUDIO_LIGHT = {
+  id: 'default-light',
+  label: 'Studio Daylight',
+  mode: 'light',
+  bgCanvas: '#f4f7fb',
+  bgSurface: '#ffffff',
+  bgElevated: '#eef2f9',
+  textPrimary: '#0f172a',
+  textMuted: '#475569',
+  accent: '#4f46e5',
+  accentSecondary: '#9333ea',
+  accentSoft: 'rgba(79, 70, 229, 0.11)',
+  border: 'rgba(15, 23, 42, 0.1)',
+  shadow: '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+  fontDisplay: "'Space Grotesk', system-ui, sans-serif",
+  fontBody: "'Inter', system-ui, sans-serif",
+  radius: '20px',
+  texture: 'none',
+};
+
+function resolveTheme(activeGeneration, colorMode) {
+  const baseStudio = colorMode === 'light' ? STUDIO_LIGHT : STUDIO_DARK;
+  if (!activeGeneration?.uiTheme) return baseStudio;
+
+  const era = activeGeneration.uiTheme;
+  // If user explicitly toggled Light/Dark opposite the era's native polarity, preserve the era's accent & font while adapting canvas brightness cleanly!
+  if (era.mode === colorMode) {
+    return {
+      ...era,
+      accentSecondary: activeGeneration.badgeColor || era.accent,
+      shadow:
+        colorMode === 'light'
+          ? '0 10px 28px -10px rgba(15, 23, 42, 0.09)'
+          : '0 14px 34px -12px rgba(0, 0, 0, 0.55)',
+    };
+  }
+
+  return {
+    ...baseStudio,
+    id: `${era.id}-${colorMode}`,
+    label: `${era.label} (${colorMode === 'light' ? 'Day' : 'Night'})`,
+    accent: activeGeneration.badgeColor || era.accent,
+    accentSecondary: era.accent || baseStudio.accentSecondary,
+    accentSoft: `${activeGeneration.badgeColor}22`,
+    fontDisplay: era.fontDisplay || baseStudio.fontDisplay,
+    radius: era.radius || baseStudio.radius,
+    texture: era.texture || baseStudio.texture,
+  };
+}
 
 export function GenOsProvider({ children }) {
   const [generations, setGenerations] = useState([]);
   const [activeEraSlug, setActiveEraSlug] = useState(() => localStorage.getItem('genos_era_slug') || 'default');
+  const [colorMode, setColorMode] = useState(() => localStorage.getItem('genos_color_mode') || 'dark');
   const [user, setUser] = useState(null);
   const [systemStatus, setSystemStatus] = useState(null);
   const [loadingBoot, setLoadingBoot] = useState(true);
@@ -64,10 +117,17 @@ export function GenOsProvider({ children }) {
     boot();
   }, []);
 
-  const activeGeneration = generations.find((g) => g.slug === activeEraSlug) || null;
-  const activeTheme = activeGeneration?.uiTheme || DEFAULT_THEME;
+  const activeGeneration = useMemo(
+    () => generations.find((g) => g.slug === activeEraSlug) || null,
+    [generations, activeEraSlug]
+  );
 
-  // Apply ChronoShift CSS Custom Properties globally when era changes
+  const activeTheme = useMemo(
+    () => resolveTheme(activeGeneration, colorMode),
+    [activeGeneration, colorMode]
+  );
+
+  // Apply CSS custom properties seamlessly on era or dark/light change
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--bg-canvas', activeTheme.bgCanvas);
@@ -76,25 +136,38 @@ export function GenOsProvider({ children }) {
     root.style.setProperty('--text-primary', activeTheme.textPrimary);
     root.style.setProperty('--text-muted', activeTheme.textMuted);
     root.style.setProperty('--accent', activeTheme.accent);
+    root.style.setProperty('--accent-secondary', activeTheme.accentSecondary || activeTheme.accent);
     root.style.setProperty('--accent-soft', activeTheme.accentSoft);
     root.style.setProperty('--border-color', activeTheme.border);
+    root.style.setProperty('--shadow-card', activeTheme.shadow);
     root.style.setProperty('--font-display', activeTheme.fontDisplay);
     root.style.setProperty('--font-body', activeTheme.fontBody);
     root.style.setProperty('--radius-card', activeTheme.radius);
+    root.setAttribute('data-theme', colorMode);
     localStorage.setItem('genos_era_slug', activeEraSlug);
-  }, [activeEraSlug, activeTheme]);
+    localStorage.setItem('genos_color_mode', colorMode);
+  }, [activeEraSlug, colorMode, activeTheme]);
+
+  const toggleColorMode = useCallback(() => {
+    setColorMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const shiftEra = useCallback(
     async (slug) => {
-      setActiveEraSlug(slug || 'default');
+      const nextSlug = slug || 'default';
+      setActiveEraSlug(nextSlug);
+      const targetGen = generations.find((g) => g.slug === nextSlug);
+      if (targetGen?.uiTheme?.mode) {
+        setColorMode(targetGen.uiTheme.mode);
+      }
       if (user) {
         apiRequest('/api/auth/preferences', {
           method: 'PATCH',
-          body: { preferredEraSlug: slug || 'default' },
+          body: { preferredEraSlug: nextSlug },
         }).catch(() => {});
       }
     },
-    [user]
+    [generations, user]
   );
 
   const login = async (email, password) => {
@@ -123,6 +196,8 @@ export function GenOsProvider({ children }) {
         activeEraSlug,
         activeGeneration,
         activeTheme,
+        colorMode,
+        toggleColorMode,
         shiftEra,
         user,
         login,

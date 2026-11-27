@@ -1,0 +1,58 @@
+import mongoose from 'mongoose';
+
+const GenerationSchema = new mongoose.Schema(
+  {
+    rank: { type: Number, required: true, unique: true, min: 1, max: 11 },
+    slug: { type: String, required: true, unique: true, index: true },
+    name: { type: String, required: true },
+    shortName: { type: String, required: true },
+    startYear: { type: Number, required: true },
+    endYear: { type: Number, required: true },
+    pewRange: { type: String, required: true },
+    mccrindleRange: { type: String, required: true },
+    boundaryNote: { type: String, default: '' },
+    tagline: { type: String, required: true },
+    eraDescriptor: { type: String, required: true },
+    isSpeculative: { type: Boolean, default: false },
+    badgeColor: { type: String, required: true },
+    accentColor: { type: String, required: true },
+    communicationMedium: { type: String, required: true },
+    coreValues: [{ type: String }],
+    historicalMilestones: [{ year: Number, event: String }],
+    techArtifacts: [{ type: String }],
+    slangLexicon: [{ term: String, meaning: String, example: String }],
+    workEthic: { type: String, required: true },
+    trustTriggers: [{ type: String }],
+    frictionPoints: [{ type: String }],
+    personaVoice: { type: String, required: true },
+    behavioralVector: {
+      digitalNative: { type: Number, min: 0, max: 100 },
+      institutionalTrust: { type: Number, min: 0, max: 100 },
+      collectivism: { type: Number, min: 0, max: 100 },
+      aiReadiness: { type: Number, min: 0, max: 100 },
+      mediaVelocity: { type: Number, min: 0, max: 100 },
+      autonomyDrive: { type: Number, min: 0, max: 100 },
+    },
+    uiTheme: {
+      id: String,
+      label: String,
+      mode: { type: String, enum: ['light', 'dark'], default: 'light' },
+      bgCanvas: String,
+      bgSurface: String,
+      bgElevated: String,
+      textPrimary: String,
+      textMuted: String,
+      accent: String,
+      accentSoft: String,
+      border: String,
+      fontDisplay: String,
+      fontBody: String,
+      radius: String,
+      texture: String,
+    },
+    embedding: [{ type: Number }],
+  },
+  { timestamps: true }
+);
+
+export const Generation = mongoose.model('Generation', GenerationSchema);

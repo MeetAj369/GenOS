@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0c101b;
+  --bg-surface: #131929;
+  --bg-elevated: #1b2338;
+  --text-primary: #f1f5ff;
+  --text-muted: #9aa7c7;
+  --accent: #6c8cff;
+  --accent-soft: rgba(108, 140, 255, 0.16);
+  --border-color: #27324f;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --radius-card: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  transition: background-color 360ms ease, color 300ms ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.genos-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  transition: background-color 320ms ease, border-color 320ms ease, border-radius 320ms ease;
+}
+
+.genos-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: calc(var(--radius-card) - 2px);
+}
+
+/* Subtle ChronoShift Era Textures */
+.era-texture-paper-grain {
+  background-image: radial-gradient(rgba(36, 28, 21, 0.045) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+.era-texture-linen-grid {
+  background-image: linear-gradient(rgba(88, 92, 82, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88, 92, 82, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.era-texture-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(46, 196, 182, 0.03) 0px,
+    rgba(46, 196, 182, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.era-texture-dot-matrix {
+  background-image: radial-gradient(rgba(139, 130, 255, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.era-texture-neural-glow {
+  background-image: radial-gradient(circle at 18% 12%, rgba(240, 78, 136, 0.14), transparent 36%),
+    radial-gradient(circle at 82% 8%, rgba(156, 82, 181, 0.14), transparent 34%);
+}
+
+.era-texture-hud-grid {
+  background-image: linear-gradient(rgba(52, 199, 141, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 199, 141, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+}

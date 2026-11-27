@@ -372,21 +372,21 @@ function formatDeterministicTranslation(gen, msg) {
     case 'millennials':
       return {
         mediumLabel: '2016 Async Slack Update',
-        text: `Hey team! 🙌 Quick context on why this matters: ${core} Totally open to async feedback in this thread—let’s iterate together!`,
+        text: `Hey team — quick context on why this matters: ${core} Totally open to async feedback in this thread so we can iterate together.`,
         note: 'Adds collaborative warmth, clear "why", and async psychological safety.',
         swap: 'Explicitly invited async input and purpose alignment.',
       };
     case 'genz':
       return {
         mediumLabel: '2024 Discord / Short-Form Ping',
-        text: `tldr, locked in on this: ${core.charAt(0).toLowerCase() + core.slice(1)} — no cap, keeping it super transparent. drop thoughts below 👇`,
+        text: `tldr, locked in on this: ${core.charAt(0).toLowerCase() + core.slice(1)} — no cap, keeping it super transparent. drop thoughts in thread.`,
         note: 'Front-loads the TL;DR in lowercase conversational rhythm with direct peer transparency.',
         swap: 'Swapped formal openers for instant scannability and low-friction feedback.',
       };
     case 'alpha':
       return {
         mediumLabel: '2026 Interactive Squad Card',
-        text: `⚡ Mission Update: ${core} Pick your move, tap to remix, and let’s cook! (+100 clarity aura)`,
+        text: `[Mission Update] ${core} Pick your move, remix the flow, and let’s build (+100 clarity aura).`,
         note: 'Turns static prose into gamified micro-action with visual pacing.',
         swap: 'Reframed passive reading into an interactive micro-challenge.',
       };
@@ -400,7 +400,7 @@ function formatDeterministicTranslation(gen, msg) {
     case 'gamma':
       return {
         mediumLabel: '2048 Spatial Lens Summary',
-        text: `◈ Frame-Shift Brief: ${core} [3D simulation pin attached · Bio-synced async review open across timezones].`,
+        text: `[Frame-Shift Brief] ${core} [3D simulation pin attached · Bio-synced async review open across timezones].`,
         note: 'Compressed for glanceable AR eyewear and multi-timezone spatial collaboration.',
         swap: 'Adapted linear sentences into spatial frame-shift cues.',
       };
@@ -408,7 +408,7 @@ function formatDeterministicTranslation(gen, msg) {
     default:
       return {
         mediumLabel: '2062 Deep-Time Shared Node',
-        text: `✦ Co-Steward Alignment: ${core} Audited for multi-decade resilience and human dignity. Join the shared semantic space whenever ready.`,
+        text: `[Co-Steward Alignment] ${core} Audited for multi-decade resilience and human dignity. Join the shared semantic space whenever ready.`,
         note: 'Frames immediate action inside long-horizon stewardship and serene clarity.',
         swap: 'Elevated transactional phrasing into deep-time shared stewardship.',
       };

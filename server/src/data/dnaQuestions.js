@@ -1,5 +1,5 @@
 /**
- * 5 fast, punchy visual scenarios for the GenOS Rapid DNA Pulse (under 30 seconds).
+ * 5 fast, vector-icon-backed scenario cards for the GenOS Rapid DNA Pulse.
  */
 export const DNA_QUESTIONS = [
   {
@@ -9,28 +9,28 @@ export const DNA_QUESTIONS = [
     options: [
       {
         id: 'a',
-        emoji: '📞',
+        icon: 'PhoneCall',
         title: 'Ask a Trusted Pro',
         label: 'Call someone experienced or check the manual',
         vector: { digitalNative: 22, institutionalTrust: 84, collectivism: 74, aiReadiness: 22, mediaVelocity: 24, autonomyDrive: 44 },
       },
       {
         id: 'b',
-        emoji: '🛠️',
+        icon: 'Wrench',
         title: 'DIY Deep Dive',
         label: 'Open tabs, search forums, fix it solo',
         vector: { digitalNative: 70, institutionalTrust: 36, collectivism: 42, aiReadiness: 60, mediaVelocity: 58, autonomyDrive: 90 },
       },
       {
         id: 'c',
-        emoji: '⚡',
+        icon: 'Zap',
         title: 'Quick Video / Chat',
         label: '45-sec clip or drop it in Discord',
         vector: { digitalNative: 94, institutionalTrust: 34, collectivism: 68, aiReadiness: 82, mediaVelocity: 94, autonomyDrive: 76 },
       },
       {
         id: 'd',
-        emoji: '🤖',
+        icon: 'Bot',
         title: 'Deploy an AI Agent',
         label: 'Prompt AI with context & verify the fix',
         vector: { digitalNative: 100, institutionalTrust: 50, collectivism: 66, aiReadiness: 100, mediaVelocity: 88, autonomyDrive: 84 },
@@ -39,33 +39,33 @@ export const DNA_QUESTIONS = [
   },
   {
     id: 'q2_work',
-    prompt: 'Your dream team vibe looks like...',
+    prompt: 'Your ideal team environment looks like...',
     subtitle: 'Autonomy vs. structure',
     options: [
       {
         id: 'a',
-        emoji: '🏛️',
+        icon: 'Landmark',
         title: 'Steady & Clear',
         label: 'Clear hierarchy, stability, and loyalty',
         vector: { digitalNative: 20, institutionalTrust: 86, collectivism: 84, aiReadiness: 28, mediaVelocity: 24, autonomyDrive: 38 },
       },
       {
         id: 'b',
-        emoji: '🎯',
+        icon: 'Crosshair',
         title: 'Zero Micromanaging',
         label: 'Give me outcomes and total freedom',
         vector: { digitalNative: 66, institutionalTrust: 32, collectivism: 38, aiReadiness: 68, mediaVelocity: 55, autonomyDrive: 94 },
       },
       {
         id: 'c',
-        emoji: '🌱',
+        icon: 'Sprout',
         title: 'Purpose + Async',
         label: 'Flexible remote work with real impact',
         vector: { digitalNative: 86, institutionalTrust: 44, collectivism: 72, aiReadiness: 82, mediaVelocity: 80, autonomyDrive: 76 },
       },
       {
         id: 'd',
-        emoji: '🚀',
+        icon: 'Rocket',
         title: 'AI-Boosted Pod',
         label: 'Small fluid squad shipping with co-pilots',
         vector: { digitalNative: 98, institutionalTrust: 58, collectivism: 84, aiReadiness: 98, mediaVelocity: 88, autonomyDrive: 82 },
@@ -74,33 +74,33 @@ export const DNA_QUESTIONS = [
   },
   {
     id: 'q3_updates',
-    prompt: 'How should people send you big news?',
+    prompt: 'How should people send you big updates?',
     subtitle: 'Media velocity & attention style',
     options: [
       {
         id: 'a',
-        emoji: '☎️',
+        icon: 'Phone',
         title: 'A Real Phone Call',
         label: 'Warm conversation or structured letter',
         vector: { digitalNative: 26, institutionalTrust: 76, collectivism: 68, aiReadiness: 30, mediaVelocity: 24, autonomyDrive: 50 },
       },
       {
         id: 'b',
-        emoji: '📝',
+        icon: 'ListChecks',
         title: '3 Bullet Points',
         label: 'Short email or Slack—no fluff please',
         vector: { digitalNative: 68, institutionalTrust: 42, collectivism: 45, aiReadiness: 66, mediaVelocity: 60, autonomyDrive: 86 },
       },
       {
         id: 'c',
-        emoji: '🎧',
-        title: 'Voice Note / Reel',
+        icon: 'Headphones',
+        title: 'Voice Note / Clip',
         label: 'Fast visual clip or 1.5x audio message',
         vector: { digitalNative: 92, institutionalTrust: 40, collectivism: 64, aiReadiness: 86, mediaVelocity: 95, autonomyDrive: 78 },
       },
       {
         id: 'd',
-        emoji: '✨',
+        icon: 'Sparkles',
         title: 'Smart Digest',
         label: 'AI-distilled brief ready when I focus',
         vector: { digitalNative: 100, institutionalTrust: 54, collectivism: 76, aiReadiness: 100, mediaVelocity: 90, autonomyDrive: 82 },
@@ -114,28 +114,28 @@ export const DNA_QUESTIONS = [
     options: [
       {
         id: 'a',
-        emoji: '✍️',
+        icon: 'PenTool',
         title: 'Prefer Human Craft',
         label: 'Real value comes from sweat & practice',
         vector: { digitalNative: 24, institutionalTrust: 70, collectivism: 68, aiReadiness: 16, mediaVelocity: 26, autonomyDrive: 60 },
       },
       {
         id: 'b',
-        emoji: '🧩',
+        icon: 'Puzzle',
         title: 'Good Rough Draft',
         label: 'Useful base, then I rewrite in my voice',
         vector: { digitalNative: 70, institutionalTrust: 44, collectivism: 50, aiReadiness: 72, mediaVelocity: 62, autonomyDrive: 84 },
       },
       {
         id: 'c',
-        emoji: '🔥',
+        icon: 'Flame',
         title: '3x Speed Leverage',
         label: 'Remix fast and ship twice as much',
         vector: { digitalNative: 94, institutionalTrust: 38, collectivism: 62, aiReadiness: 94, mediaVelocity: 92, autonomyDrive: 82 },
       },
       {
         id: 'd',
-        emoji: '🧠',
+        icon: 'Cpu',
         title: 'Normal Baseline',
         label: 'Taste, ethics, and vision are the real job',
         vector: { digitalNative: 100, institutionalTrust: 56, collectivism: 82, aiReadiness: 100, mediaVelocity: 86, autonomyDrive: 82 },
@@ -149,28 +149,28 @@ export const DNA_QUESTIONS = [
     options: [
       {
         id: 'a',
-        emoji: '📻',
+        icon: 'Radio',
         title: '1920s–1950s',
-        label: 'Classic jazz salons & golden-age towns',
+        label: 'Classic salons & golden-age towns',
         vector: { digitalNative: 18, institutionalTrust: 76, collectivism: 78, aiReadiness: 22, mediaVelocity: 22, autonomyDrive: 52 },
       },
       {
         id: 'b',
-        emoji: '📼',
+        icon: 'Disc',
         title: '1975–1995',
         label: 'Arcades, vinyl shops & analog summers',
         vector: { digitalNative: 58, institutionalTrust: 42, collectivism: 52, aiReadiness: 56, mediaVelocity: 54, autonomyDrive: 84 },
       },
       {
         id: 'c',
-        emoji: '🌐',
+        icon: 'Globe',
         title: '2012–2026',
         label: 'Creator culture & live AI breakthroughs',
         vector: { digitalNative: 95, institutionalTrust: 38, collectivism: 66, aiReadiness: 92, mediaVelocity: 94, autonomyDrive: 80 },
       },
       {
         id: 'd',
-        emoji: '🛸',
+        icon: 'Orbit',
         title: '2055–2069',
         label: 'Eco-smart cities & holographic studios',
         vector: { digitalNative: 100, institutionalTrust: 64, collectivism: 88, aiReadiness: 100, mediaVelocity: 86, autonomyDrive: 82 },

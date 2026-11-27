@@ -1,9 +1,58 @@
 import React, { useEffect, useState } from 'react';
-import { Dna, BarChart3, Sparkles, ArrowRight, RotateCcw, Zap } from 'lucide-react';
+import {
+  Dna,
+  BarChart3,
+  Sparkles,
+  ArrowRight,
+  RotateCcw,
+  Zap,
+  PhoneCall,
+  Wrench,
+  Bot,
+  Landmark,
+  Crosshair,
+  Sprout,
+  Rocket,
+  Phone,
+  ListChecks,
+  Headphones,
+  PenTool,
+  Puzzle,
+  Flame,
+  Cpu,
+  Radio,
+  Disc,
+  Globe,
+  Orbit,
+} from 'lucide-react';
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
 import RadarChart from '../components/RadarChart.jsx';
 import EraAvatar from '../components/EraAvatar.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
+
+const OPTION_ICONS = {
+  PhoneCall,
+  Wrench,
+  Zap,
+  Bot,
+  Landmark,
+  Crosshair,
+  Sprout,
+  Rocket,
+  Phone,
+  ListChecks,
+  Headphones,
+  Sparkles,
+  PenTool,
+  Puzzle,
+  Flame,
+  Cpu,
+  Radio,
+  Disc,
+  Globe,
+  Orbit,
+};
 
 export default function DnaProfilerPage() {
   const { generations, user, refreshSystemStatus, shiftEra } = useGenOs();
@@ -65,7 +114,6 @@ export default function DnaProfilerPage() {
     if (stepIdx < questions.length - 1) {
       setTimeout(() => setStepIdx((i) => i + 1), 150);
     } else {
-      // Auto-reveal results smoothly when the final 5th card is tapped!
       setTimeout(() => submitAnswers(nextAnswers), 180);
     }
   };
@@ -81,51 +129,51 @@ export default function DnaProfilerPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      {/* Compact Header */}
-      <section className="genos-surface flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
-        <div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
-            style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
-          >
-            <Zap size={12} /> 20-Second Rapid Pulse
-          </span>
-          <h1 className="mt-1.5 font-display text-2xl font-bold">Generational DNA Quiz</h1>
-          <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-            5 quick taps—zero long reading—to reveal your true behavioral era.
-          </p>
-        </div>
+      <SpotlightCard className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              <Zap size={12} /> 20-Second Behavioral Check
+            </span>
+            <h1 className="mt-1.5 font-display text-2xl font-bold">Generational DNA Quiz</h1>
+            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+              Discover if your daily habits match your birth year—or lean decades older or younger.
+            </p>
+          </div>
 
-        <div className="flex rounded-xl p-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-          <button
-            onClick={() => setSubTab('quiz')}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
-            style={{
-              backgroundColor: subTab === 'quiz' ? 'var(--accent)' : 'transparent',
-              color: subTab === 'quiz' ? '#fff' : 'var(--text-muted)',
-            }}
-          >
-            <Dna size={13} /> Quiz
-          </button>
-          <button
-            onClick={() => {
-              setSubTab('analytics');
-              loadAnalytics();
-            }}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
-            style={{
-              backgroundColor: subTab === 'analytics' ? 'var(--accent)' : 'transparent',
-              color: subTab === 'analytics' ? '#fff' : 'var(--text-muted)',
-            }}
-          >
-            <BarChart3 size={13} /> Community ({analytics?.summary?.totalProfiles || 0})
-          </button>
+          <div className="flex rounded-xl p-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+            <button
+              onClick={() => setSubTab('quiz')}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
+              style={{
+                backgroundColor: subTab === 'quiz' ? 'var(--accent)' : 'transparent',
+                color: subTab === 'quiz' ? '#fff' : 'var(--text-muted)',
+              }}
+            >
+              <Dna size={13} /> Quiz
+            </button>
+            <button
+              onClick={() => {
+                setSubTab('analytics');
+                loadAnalytics();
+              }}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
+              style={{
+                backgroundColor: subTab === 'analytics' ? 'var(--accent)' : 'transparent',
+                color: subTab === 'analytics' ? '#fff' : 'var(--text-muted)',
+              }}
+            >
+              <BarChart3 size={13} /> Community ({analytics?.summary?.totalProfiles || 0})
+            </button>
+          </div>
         </div>
-      </section>
+      </SpotlightCard>
 
-      {/* Fast Visual 5-Tap Quiz */}
       {subTab === 'quiz' && !result && (
-        <section className="genos-surface p-6">
+        <SpotlightCard className="p-6">
           <div className="grid gap-3 border-b pb-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
             <div>
               <label className="mb-1 block text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
@@ -165,7 +213,6 @@ export default function DnaProfilerPage() {
 
           {currentQuestion && (
             <div className="mt-6">
-              {/* Step Dots */}
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex gap-1.5">
                   {questions.map((q, i) => (
@@ -191,27 +238,39 @@ export default function DnaProfilerPage() {
 
               <h2 className="font-display text-xl font-bold sm:text-2xl">{currentQuestion.prompt}</h2>
               <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                {currentQuestion.subtitle} — tap one card:
+                {currentQuestion.subtitle} — select one option:
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {currentQuestion.options.map((opt) => {
                   const chosen = answers[currentQuestion.id] === opt.id;
+                  const IconComp = OPTION_ICONS[opt.icon] || Sparkles;
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       disabled={submitting}
                       onClick={() => handleTapOption(currentQuestion.id, opt.id)}
-                      className="genos-elevated flex items-center gap-3.5 p-4 text-left transition-all hover:-translate-y-0.5"
+                      className="genos-elevated group flex items-center gap-3.5 p-4 text-left transition-all hover:-translate-y-0.5"
                       style={{
                         borderColor: chosen ? 'var(--accent)' : 'var(--border-color)',
                         boxShadow: chosen ? '0 0 0 1.5px var(--accent)' : 'none',
                       }}
                     >
-                      <span className="text-2xl">{opt.emoji || '✨'}</span>
+                      <div
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors"
+                        style={{
+                          borderColor: chosen ? 'var(--accent)' : 'var(--border-color)',
+                          background: chosen
+                            ? 'linear-gradient(135deg, var(--accent), var(--accent-secondary))'
+                            : 'var(--accent-soft)',
+                          color: chosen ? '#ffffff' : 'var(--accent)',
+                        }}
+                      >
+                        <IconComp size={19} />
+                      </div>
                       <div>
-                        <p className="font-display text-sm font-bold">{opt.title || opt.tag}</p>
+                        <p className="font-display text-sm font-bold">{opt.title}</p>
                         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                           {opt.label}
                         </p>
@@ -229,84 +288,84 @@ export default function DnaProfilerPage() {
               {error && <p className="mt-3 text-xs text-red-400">{error}</p>}
             </div>
           )}
-        </section>
+        </SpotlightCard>
       )}
 
-      {/* Results View */}
       {subTab === 'quiz' && result && (
-        <section className="genos-surface p-6 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border-color)' }}>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                  {result.profile.archetypeTitle}
-                </span>
-                <span className="rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                  Drift: {result.profile.eraDriftYears >= 0 ? `+${result.profile.eraDriftYears}` : result.profile.eraDriftYears} yrs
-                </span>
-              </div>
-              <h2 className="mt-2 font-display text-2xl font-bold">
-                {result.profile.displayName} · <span style={{ color: 'var(--accent)' }}>{result.profile.dominantBehavioralName}</span> Mindset
-              </h2>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Born {result.profile.birthYear} ({result.profile.chronologicalName})
-              </p>
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={() => shiftEra(result.profile.dominantBehavioralSlug)}
-                className="genos-btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold"
-              >
-                Wear This Era Theme
-              </button>
-              <button
-                onClick={resetQuiz}
-                className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold"
-                style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
-              >
-                <RotateCcw size={13} /> Retake
-              </button>
-            </div>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-12 md:items-center">
-            <div className="space-y-4 md:col-span-7">
-              <p className="genos-elevated p-3.5 text-sm leading-relaxed">{result.profile.aiSummary}</p>
-
-              <div className="flex h-3.5 w-full overflow-hidden rounded-full">
-                {result.profile.dnaBreakdown?.map((item) => (
-                  <div key={item.generationSlug} style={{ width: `${item.percentage}%`, backgroundColor: item.color }} />
-                ))}
+        <SpotlightCard className="p-6">
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border-color)' }}>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}>
+                    {result.profile.archetypeTitle}
+                  </span>
+                  <span className="rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    Drift: {result.profile.eraDriftYears >= 0 ? `+${result.profile.eraDriftYears}` : result.profile.eraDriftYears} yrs
+                  </span>
+                </div>
+                <h2 className="mt-2 font-display text-2xl font-bold">
+                  {result.profile.displayName} · <span style={{ color: 'var(--accent)' }}>{result.profile.dominantBehavioralName}</span> Mindset
+                </h2>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Born {result.profile.birthYear} ({result.profile.chronologicalName})
+                </p>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
-                {result.profile.dnaBreakdown?.map((item) => (
-                  <div key={item.generationSlug} className="genos-elevated flex items-center justify-between p-2.5">
-                    <div className="flex items-center gap-2">
-                      <EraAvatar slug={item.generationSlug} color={item.color} size="sm" />
-                      <span className="text-xs font-semibold">{item.shortName || item.name}</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => shiftEra(result.profile.dominantBehavioralSlug)}
+                  className="genos-btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold"
+                >
+                  Wear This Era Theme
+                </button>
+                <button
+                  onClick={resetQuiz}
+                  className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
+                >
+                  <RotateCcw size={13} /> Retake
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-12 md:items-center">
+              <div className="space-y-4 md:col-span-7">
+                <p className="genos-elevated p-3.5 text-sm leading-relaxed">{result.profile.aiSummary}</p>
+
+                <div className="flex h-3.5 w-full overflow-hidden rounded-full">
+                  {result.profile.dnaBreakdown?.map((item) => (
+                    <div key={item.generationSlug} style={{ width: `${item.percentage}%`, backgroundColor: item.color }} />
+                  ))}
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {result.profile.dnaBreakdown?.map((item) => (
+                    <div key={item.generationSlug} className="genos-elevated flex items-center justify-between p-2.5">
+                      <div className="flex items-center gap-2">
+                        <EraAvatar slug={item.generationSlug} color={item.color} size="sm" />
+                        <span className="text-xs font-semibold">{item.shortName || item.name}</span>
+                      </div>
+                      <span className="font-mono text-sm font-bold" style={{ color: item.color }}>
+                        {item.percentage}%
+                      </span>
                     </div>
-                    <span className="font-mono text-sm font-bold" style={{ color: item.color }}>
-                      {item.percentage}%
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </div>
+
+              <div className="genos-elevated flex justify-center p-4 md:col-span-5">
+                <RadarChart
+                  primaryScores={result.profile.behavioralScores}
+                  comparisonScores={chronoBaseline?.behavioralVector}
+                  comparisonLabel={chronoBaseline?.shortName}
+                />
               </div>
             </div>
-
-            <div className="genos-elevated flex justify-center p-4 md:col-span-5">
-              <RadarChart
-                primaryScores={result.profile.behavioralScores}
-                comparisonScores={chronoBaseline?.behavioralVector}
-                comparisonLabel={chronoBaseline?.shortName}
-              />
-            </div>
           </div>
-        </section>
+        </SpotlightCard>
       )}
 
-      {/* Community Stats */}
       {subTab === 'analytics' && analytics && (
         <section className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
@@ -315,15 +374,15 @@ export default function DnaProfilerPage() {
               { label: 'Avg Era Drift', val: `${(analytics.summary?.avgDriftYears || 0) >= 0 ? '+' : ''}${Math.round(analytics.summary?.avgDriftYears || 0)} yrs` },
               { label: 'Avg AI Readiness', val: `${Math.round(analytics.summary?.avgAiReadiness || 0)}/100` },
             ].map((s) => (
-              <div key={s.label} className="genos-surface p-4">
+              <SpotlightCard key={s.label} className="p-4">
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{s.label}</p>
                 <p className="mt-1 font-display text-2xl font-bold" style={{ color: 'var(--accent)' }}>{s.val}</p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
 
-          <div className="genos-surface p-5 space-y-2.5">
-            <h3 className="font-display text-sm font-bold">Recent Community DNA Passports</h3>
+          <SpotlightCard className="p-5">
+            <h3 className="mb-3 font-display text-sm font-bold">Recent Community DNA Passports</h3>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {analytics.recentProfiles?.map((p) => (
                 <div key={p._id} className="genos-elevated flex items-center justify-between p-3 text-xs">
@@ -339,7 +398,7 @@ export default function DnaProfilerPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </SpotlightCard>
         </section>
       )}
     </div>

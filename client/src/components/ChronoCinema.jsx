@@ -72,7 +72,8 @@ export default function ChronoCinema({ onSelectGeneration }) {
         elapsedRef.current = (elapsedRef.current + dt) % totalDuration;
         const idx = Math.floor(elapsedRef.current / CHAPTER_SECONDS) % totalChapters;
         setChapterIdx((prev) => (prev !== idx ? idx : prev));
-        setProgress(elapsedRef.current / totalDuration);
+        const quantized = Math.round((elapsedRef.current / totalDuration) * 160) / 160;
+        setProgress((prev) => (prev !== quantized ? quantized : prev));
       }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);

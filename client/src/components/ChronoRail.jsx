@@ -13,8 +13,8 @@ export default function ChronoRail() {
         borderColor: 'var(--border-color)',
       }}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
-        <div className="flex flex-1 items-center gap-1.5 overflow-x-auto">
+      <div className="mx-auto flex max-w-7xl min-w-0 items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
           <div
             className="flex shrink-0 items-center gap-1.5 pr-1.5 text-[11px] font-semibold"
             style={{ color: 'var(--text-muted)' }}

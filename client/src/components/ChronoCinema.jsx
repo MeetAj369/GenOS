@@ -260,9 +260,9 @@ export default function ChronoCinema({ onSelectGeneration }) {
   if (!currentGen) return null;
 
   return (
-    <div className="genos-surface flex h-full flex-col overflow-hidden">
+    <div className="genos-surface flex h-full min-w-0 w-full max-w-full flex-col overflow-hidden">
       {/* 1. Pure Unobstructed Visual Stage (Looks crisp on Android, iOS & Desktop) */}
-      <div className="relative aspect-[16/10] w-full sm:aspect-[16/9] lg:flex-1 lg:min-h-[250px]">
+      <div className="relative aspect-[16/10] w-full min-w-0 sm:aspect-[16/9] lg:flex-1 lg:min-h-[250px]">
         <canvas ref={canvasRef} className="block h-full w-full" />
 
         <div
@@ -362,7 +362,7 @@ export default function ChronoCinema({ onSelectGeneration }) {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 w-full items-center gap-2">
             <button
               onClick={() => jumpToChapter(chapterIdx - 1)}
               aria-label="Previous era"
@@ -390,7 +390,7 @@ export default function ChronoCinema({ onSelectGeneration }) {
               <ChevronRight size={15} />
             </button>
 
-            <div className="flex flex-1 items-center gap-1 overflow-x-auto py-0.5">
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5">
               {generations.map((g, idx) => {
                 const active = idx === chapterIdx;
                 return (

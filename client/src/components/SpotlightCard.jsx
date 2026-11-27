@@ -1,8 +1,7 @@
 import React, { useRef, useState } from 'react';
 
 /**
- * 2026 Bento Spotlight Card: tracks cursor coordinates smoothly via CSS variables
- * to render a subtle border/ambient spotlight glow without distracting text.
+ * 2026 Bento Spotlight Card with strict min-w-0 containment for mobile grids.
  */
 export default function SpotlightCard({ children, className = '', style = {}, onClick, accent }) {
   const ref = useRef(null);
@@ -24,10 +23,9 @@ export default function SpotlightCard({ children, className = '', style = {}, on
       onClick={onClick}
       onMouseMove={handleMove}
       onMouseLeave={() => setCoords((c) => ({ ...c, active: false }))}
-      className={`genos-surface relative overflow-hidden ${className}`}
+      className={`genos-surface relative min-w-0 w-full max-w-full overflow-hidden ${className}`}
       style={style}
     >
-      {/* Dynamic radial cursor spotlight */}
       <div
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
@@ -35,7 +33,7 @@ export default function SpotlightCard({ children, className = '', style = {}, on
           background: `radial-gradient(360px circle at ${coords.x}px ${coords.y}px, color-mix(in srgb, ${glowColor} 15%, transparent), transparent 65%)`,
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full min-w-0 w-full">{children}</div>
     </Tag>
   );
 }

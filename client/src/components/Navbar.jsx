@@ -36,7 +36,7 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
         borderColor: 'var(--border-color)',
       }}
     >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-7xl min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         {/* Brand */}
         <button
           onClick={() => onSelectTab('explorer')}
@@ -70,7 +70,7 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
 
         {/* Pill Dock Navigation */}
         <nav
-          className="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-2xl border p-1 lg:order-2 lg:w-auto"
+          className="order-3 flex min-w-0 w-full items-center gap-1 overflow-x-auto rounded-2xl border p-1 lg:order-2 lg:w-auto"
           style={{
             borderColor: 'var(--border-color)',
             backgroundColor: 'var(--bg-elevated)',

@@ -23,7 +23,7 @@ export default function App() {
       : '';
 
   return (
-    <div className={`relative min-h-screen flex flex-col overflow-x-hidden genos-grid-bg ${textureClass}`}>
+    <div className={`relative min-h-screen w-full max-w-full flex flex-col overflow-x-hidden genos-grid-bg ${textureClass}`}>
       {/* Ambient Drifting Aurora Mesh Blobs */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div
@@ -36,7 +36,7 @@ export default function App() {
         />
       </div>
 
-      <div className="relative z-10 flex min-h-screen flex-col">
+      <div className="relative z-10 flex min-h-screen min-w-0 w-full flex-col">
         <Navbar
           activeTab={activeTab}
           onSelectTab={setActiveTab}
@@ -45,7 +45,7 @@ export default function App() {
         />
         <ChronoRail />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {loadingBoot ? (
             <div className="genos-surface flex h-64 items-center justify-center">
               <p className="font-display text-sm font-semibold animate-pulse" style={{ color: 'var(--text-muted)' }}>

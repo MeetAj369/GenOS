@@ -87,8 +87,8 @@ export default function ExplorerPage({ onNavigate }) {
   return (
     <div className="space-y-8">
       {/* 1. HERO: Universal Human Story + Birth-Year Finder + Live Chrono-Reel */}
-      <section className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
-        <SpotlightCard className="p-6 sm:p-7 lg:col-span-5">
+      <section className="grid min-w-0 gap-6 lg:grid-cols-12 lg:items-stretch">
+        <SpotlightCard className="p-5 sm:p-7 lg:col-span-5">
           <div className="flex h-full flex-col justify-between">
             <div>
               <span
@@ -227,14 +227,14 @@ export default function ExplorerPage({ onNavigate }) {
         </SpotlightCard>
 
         {/* Live 60fps Chrono-Reel Cinema */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 w-full lg:col-span-7">
           <ChronoCinema onSelectGeneration={focusGeneration} />
         </div>
       </section>
 
       {/* 2. KINETIC ERA TICKER MARQUEE */}
       <div
-        className="overflow-hidden rounded-2xl border py-2.5 backdrop-blur-md"
+        className="w-full max-w-full overflow-hidden rounded-2xl border py-2.5 backdrop-blur-md"
         style={{ borderColor: 'var(--border-color)', backgroundColor: 'color-mix(in srgb, var(--bg-surface) 76%, transparent)' }}
       >
         <div className="animate-marquee items-center gap-6 px-4 text-xs font-medium">
@@ -264,7 +264,7 @@ export default function ExplorerPage({ onNavigate }) {
           </p>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid min-w-0 gap-4 lg:grid-cols-12">
           {/* Interactive Everyday Message Before/After Card */}
           <SpotlightCard className="p-5 lg:col-span-6" accent="#d93870">
             <div className="flex h-full flex-col justify-between gap-4">
@@ -325,7 +325,7 @@ export default function ExplorerPage({ onNavigate }) {
           </SpotlightCard>
 
           {/* 3 Bento Discovery Cards */}
-          <div className="grid gap-4 sm:grid-cols-3 lg:col-span-6">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-3 lg:col-span-6">
             {[
               {
                 id: 'dna',
@@ -414,7 +414,7 @@ export default function ExplorerPage({ onNavigate }) {
           </div>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex min-w-0 w-full gap-3 overflow-x-auto pb-2">
           {displayedList.map((gen) => {
             const active = inspectedGen?.slug === gen.slug;
             return (

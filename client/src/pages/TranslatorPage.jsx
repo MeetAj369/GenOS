@@ -3,16 +3,17 @@ import { ArrowLeftRight, Copy, Check, Sparkles, Loader2 } from 'lucide-react';
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
 import EraAvatar from '../components/EraAvatar.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
 
 const SAMPLES = [
-  { label: 'Launch Update', text: 'Hey team, let us ship the AI release Friday and keep users updated transparently!' },
-  { label: 'Move Meeting', text: 'Can we switch our 3pm meeting to quick async bullet notes so everyone saves time?' },
+  { label: 'Family Dinner Plan', text: 'Hey everyone, let us meet this Friday evening to catch up properly and plan our next family trip!' },
+  { label: 'Fresh Idea Note', text: 'I have a new idea that could save us hours every week—can we sit down and try it out together?' },
 ];
 
 export default function TranslatorPage() {
   const { generations } = useGenOs();
   const [message, setMessage] = useState(SAMPLES[0].text);
-  const [targetSlugs, setTargetSlugs] = useState(['lost', 'boomers', 'genz', 'delta']);
+  const [targetSlugs, setTargetSlugs] = useState(['greatest', 'boomers', 'genz', 'beta']);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState('');
@@ -55,16 +56,19 @@ export default function TranslatorPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <section className="genos-surface p-6">
+      <SpotlightCard className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
             >
-              <ArrowLeftRight size={12} /> Cross-Era Translator
+              <ArrowLeftRight size={12} /> Cross-Era Tone Shift
             </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold">Translate Any Message Across Time</h1>
+            <h1 className="mt-1.5 font-display text-2xl font-bold">Say It So Any Generation Gets You</h1>
+            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+              Turn the same message into a classic 1940s letter, a friendly 80s note, or a crisp modern text.
+            </p>
           </div>
 
           <div className="flex gap-1.5">
@@ -87,7 +91,7 @@ export default function TranslatorPage() {
             rows={2}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Type any message..."
+            placeholder="Write any invitation, thank-you note, or message..."
             className="w-full rounded-xl border p-3.5 text-sm outline-none"
             style={{
               borderColor: 'var(--border-color)',
@@ -124,17 +128,17 @@ export default function TranslatorPage() {
               className="genos-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
             >
               {loading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-              <span>{loading ? 'Translating...' : 'Translate'}</span>
+              <span>{loading ? 'Adapting...' : 'Shift Tone'}</span>
             </button>
           </div>
           {error && <p className="text-xs text-red-400">{error}</p>}
         </form>
-      </section>
+      </SpotlightCard>
 
       {result && (
         <section className="grid gap-4 md:grid-cols-2">
           {result.translations?.map((t) => (
-            <div key={t.generationSlug} className="genos-surface p-5">
+            <SpotlightCard key={t.generationSlug} className="p-5" accent={t.badgeColor}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <EraAvatar slug={t.generationSlug} color={t.badgeColor} size="sm" />
@@ -163,7 +167,7 @@ export default function TranslatorPage() {
               <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                 {t.adaptationNotes}
               </p>
-            </div>
+            </SpotlightCard>
           ))}
         </section>
       )}

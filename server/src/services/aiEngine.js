@@ -371,24 +371,24 @@ function formatDeterministicTranslation(gen, msg) {
       };
     case 'millennials':
       return {
-        mediumLabel: '2016 Async Slack Update',
-        text: `Hey team — quick context on why this matters: ${core} Totally open to async feedback in this thread so we can iterate together.`,
-        note: 'Adds collaborative warmth, clear "why", and async psychological safety.',
-        swap: 'Explicitly invited async input and purpose alignment.',
+        mediumLabel: '2016 Group Message',
+        text: `Hey everyone — quick context on why this matters: ${core} Totally open to thoughts here so we can shape it together.`,
+        note: 'Adds collaborative warmth, clear "why", and inclusive pacing.',
+        swap: 'Invited shared feedback and purpose alignment.',
       };
     case 'genz':
       return {
-        mediumLabel: '2024 Discord / Short-Form Ping',
-        text: `tldr, locked in on this: ${core.charAt(0).toLowerCase() + core.slice(1)} — no cap, keeping it super transparent. drop thoughts in thread.`,
-        note: 'Front-loads the TL;DR in lowercase conversational rhythm with direct peer transparency.',
-        swap: 'Swapped formal openers for instant scannability and low-friction feedback.',
+        mediumLabel: '2024 Short Voice & Text Note',
+        text: `quick summary: ${core.charAt(0).toLowerCase() + core.slice(1)} — keeping it straightforward and honest. let me know what you think.`,
+        note: 'Front-loads the key point in natural everyday rhythm with zero stiffness.',
+        swap: 'Swapped formal openers for instant clarity and direct tone.',
       };
     case 'alpha':
       return {
-        mediumLabel: '2026 Interactive Squad Card',
-        text: `[Mission Update] ${core} Pick your move, remix the flow, and let’s build (+100 clarity aura).`,
-        note: 'Turns static prose into gamified micro-action with visual pacing.',
-        swap: 'Reframed passive reading into an interactive micro-challenge.',
+        mediumLabel: '2026 Interactive Story Card',
+        text: `Quick Spotlight: ${core} Pick your favorite idea, share a reaction, and let’s make it happen.`,
+        note: 'Turns plain prose into lively, interactive visual pacing.',
+        swap: 'Reframed passive text into an engaging shared moment.',
       };
     case 'beta':
       return {

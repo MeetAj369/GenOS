@@ -3,11 +3,12 @@ import { MessagesSquare, Play, ThumbsUp, Sparkles, Scale, Loader2 } from 'lucide
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest, streamDebate } from '../lib/api.js';
 import EraAvatar from '../components/EraAvatar.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
 
 const STARTER_TOPICS = [
-  'Stable corporate career vs. joining an early AI startup?',
-  'Is remote work helping focus or hurting mentorship?',
-  'Will AI companions reduce or worsen loneliness?',
+  'Is it better to take a steady safe path or a bold leap early in life?',
+  'Does modern technology bring families closer or pull us apart?',
+  'What matters most at work: stability, freedom, or purpose?',
 ];
 
 export default function CouncilPage() {
@@ -48,7 +49,7 @@ export default function CouncilPage() {
   const handleRunDebate = async (e) => {
     e?.preventDefault();
     if (topic.trim().length < 5) {
-      setError('Enter at least 5 characters.');
+      setError('Enter a question of at least 5 characters.');
       return;
     }
     setError('');
@@ -59,7 +60,7 @@ export default function CouncilPage() {
     try {
       await streamDebate({
         topic: topic.trim(),
-        category: 'Cross-Era Council',
+        category: 'Generational Roundtable',
         participants: selectedSlugs,
         onEvent: (event, data) => {
           if (event === 'persona') setLiveResponses((prev) => [...prev, data]);
@@ -88,16 +89,19 @@ export default function CouncilPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <section className="genos-surface p-6">
+      <SpotlightCard className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
             >
-              <MessagesSquare size={12} /> Live SSE Roundtable
+              <MessagesSquare size={12} /> Multi-Era Perspectives
             </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold">Council of 11</h1>
+            <h1 className="mt-1.5 font-display text-2xl font-bold">Generational Roundtable</h1>
+            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+              Ask any question about life, family, money, or work—and hear each era’s honest viewpoint.
+            </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {STARTER_TOPICS.map((t) => (
@@ -119,7 +123,7 @@ export default function CouncilPage() {
             <input
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="Ask any modern dilemma..."
+              placeholder="Ask any question..."
               className="flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none"
               style={{
                 borderColor: 'var(--border-color)',
@@ -133,7 +137,7 @@ export default function CouncilPage() {
               className="genos-btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
             >
               {streaming ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}
-              <span>{streaming ? 'Debating...' : 'Convene'}</span>
+              <span>{streaming ? 'Listening...' : 'Hear Voices'}</span>
             </button>
           </div>
 
@@ -159,13 +163,13 @@ export default function CouncilPage() {
           </div>
           {error && <p className="text-xs text-red-400">{error}</p>}
         </form>
-      </section>
+      </SpotlightCard>
 
       {liveResponses.length > 0 && (
         <section className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             {liveResponses.map((r) => (
-              <article key={r.generationSlug} className="genos-surface p-4 sm:p-5">
+              <SpotlightCard key={r.generationSlug} className="p-4 sm:p-5" accent={r.badgeColor}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <EraAvatar slug={r.generationSlug} color={r.badgeColor} size="sm" />
@@ -184,30 +188,30 @@ export default function CouncilPage() {
                   </span>
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed">{r.argument}</p>
-              </article>
+              </SpotlightCard>
             ))}
           </div>
 
           {liveSynthesis && (
-            <div className="genos-surface border-2 p-5" style={{ borderColor: 'var(--accent)' }}>
+            <SpotlightCard className="border-2 p-5" style={{ borderColor: 'var(--accent)' }}>
               <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
-                <Scale size={16} style={{ color: 'var(--accent)' }} /> Bridge Synthesis
+                <Scale size={16} style={{ color: 'var(--accent)' }} /> Finding Common Ground
               </h3>
               <div className="grid gap-3 sm:grid-cols-3 text-xs">
                 <div className="genos-elevated p-3">
-                  <p className="mb-1 font-bold text-emerald-400">Consensus</p>
+                  <p className="mb-1 font-bold text-emerald-400">Where All Agree</p>
                   <p style={{ color: 'var(--text-muted)' }}>{liveSynthesis.consensus}</p>
                 </div>
                 <div className="genos-elevated p-3">
-                  <p className="mb-1 font-bold text-amber-400">Key Clash</p>
+                  <p className="mb-1 font-bold text-amber-400">Where They Differ</p>
                   <p style={{ color: 'var(--text-muted)' }}>{liveSynthesis.clashPoints}</p>
                 </div>
                 <div className="genos-elevated p-3">
-                  <p className="mb-1 font-bold" style={{ color: 'var(--accent)' }}>Bridge Move</p>
+                  <p className="mb-1 font-bold" style={{ color: 'var(--accent)' }}>Best Bridge</p>
                   <p>{liveSynthesis.bridgeRecommendation}</p>
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
           )}
         </section>
       )}
@@ -215,7 +219,7 @@ export default function CouncilPage() {
       {savedDebates.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-display text-base font-bold flex items-center gap-1.5">
-            <Sparkles size={15} style={{ color: 'var(--accent)' }} /> Recent Debates
+            <Sparkles size={15} style={{ color: 'var(--accent)' }} /> Recent Discussions
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {savedDebates.slice(0, 4).map((d) => (

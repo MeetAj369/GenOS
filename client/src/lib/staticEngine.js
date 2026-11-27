@@ -128,18 +128,18 @@ const INITIAL_DNA = [
 const INITIAL_STRESS = [
   {
     _id: 'seed-stress-1',
-    title: 'Sample: Senior Full-Stack Role Pitch',
+    title: 'Sample: Team & Hiring Invite',
     category: 'job_posting',
-    inputText: 'We are a fast-paced family looking for a rockstar 10x ninja developer to hustle hard, crush deadlines in-office 5 days a week, and wear many hats! Competitive salary based on experience.',
+    inputText: 'Mandatory attendance! We are a fast-paced family looking for a rockstar ninja who hustles nonstop 5 days a week with zero excuses. Pay depends on experience.',
     targetGenerations: ['boomers', 'genx', 'millennials', 'genz'],
-    overallHarmonyScore: 44,
+    overallHarmonyScore: 42,
     cohortScores: [
-      { generationSlug: 'boomers', name: 'Baby Boomers', color: '#69a737', resonanceScore: 58, sentiment: 'Mixed', frictionFlags: ['"Ninja / rockstar" feels informal for senior leadership roles'], resonanceDrivers: ['Appreciates 5-day collaboration'], suggestedEdit: 'Use "Lead Architect" and highlight mentoring impact.' },
-      { generationSlug: 'genx', name: 'Generation X', color: '#2aa298', resonanceScore: 39, sentiment: 'Friction Alert', frictionFlags: ['"Family + hustle hard" signals blurred boundaries'], resonanceDrivers: ['High autonomy appeals if real'], suggestedEdit: 'State clear deliverables and hybrid autonomy.' },
-      { generationSlug: 'millennials', name: 'Millennials (Gen Y)', color: '#3b82c4', resonanceScore: 42, sentiment: 'Friction Alert', frictionFlags: ['Missing mission & salary transparency'], resonanceDrivers: ['Cross-functional impact'], suggestedEdit: 'Lead with mission and explicit pay range.' },
-      { generationSlug: 'genz', name: 'Generation Z', color: '#6f67c4', resonanceScore: 36, sentiment: 'Friction Alert', frictionFlags: ['"Competitive salary" without numbers hurts trust'], resonanceDrivers: ['Fast execution pace'], suggestedEdit: 'Publish exact salary range and tech stack upfront.' },
+      { generationSlug: 'boomers', name: 'Baby Boomers', color: '#69a737', resonanceScore: 56, sentiment: 'Mixed', frictionFlags: ['"Rockstar ninja" sounds gimmicky for serious roles'], resonanceDrivers: ['Values clear in-person teamwork'], suggestedEdit: 'Use respectful titles and emphasize shared purpose.' },
+      { generationSlug: 'genx', name: 'Generation X', color: '#2aa298', resonanceScore: 37, sentiment: 'Friction Alert', frictionFlags: ['"Family + hustle nonstop" signals weak boundaries'], resonanceDrivers: ['High ownership appeals when balanced with trust'], suggestedEdit: 'Focus on clear expectations and mutual respect.' },
+      { generationSlug: 'millennials', name: 'Millennials (Gen Y)', color: '#3b82c4', resonanceScore: 40, sentiment: 'Friction Alert', frictionFlags: ['Missing purpose and clear pay transparency'], resonanceDrivers: ['Collaborative culture potential'], suggestedEdit: 'Lead with meaningful impact and transparent range.' },
+      { generationSlug: 'genz', name: 'Generation Z', color: '#6f67c4', resonanceScore: 34, sentiment: 'Friction Alert', frictionFlags: ['"Zero excuses" and hidden pay hurt trust instantly'], resonanceDrivers: ['Directness helps when paired with fairness'], suggestedEdit: 'Share transparent pay, flexible balance, and honest expectations.' },
     ],
-    unifiedRewrite: 'Lead Full-Stack Engineer ($140k–$170k + equity · Hybrid 2–3 days/wk). Join a focused engineering team building sustainable energy analytics with high autonomy, transparent growth, and measurable outcomes.',
+    unifiedRewrite: 'Join a supportive, high-trust team with clear goals, transparent pay, healthy work-life balance, and real mentorship across generations.',
   },
 ];
 
@@ -341,7 +341,7 @@ export async function handleStaticRequest(path, { method = 'GET', body } = {}) {
 
     const profile = {
       _id: `dna-${Date.now()}`,
-      displayName: body.displayName || 'Guest Explorer',
+      displayName: body.displayName || 'Explorer',
       birthYear,
       chronologicalSlug: cusp.generation.slug,
       chronologicalName: cusp.generation.name,
@@ -349,8 +349,8 @@ export async function handleStaticRequest(path, { method = 'GET', body } = {}) {
       dominantBehavioralName: dom.name,
       cuspStatus: cusp.cuspStatus,
       eraDriftYears,
-      archetypeTitle: behavioralScores.aiReadiness >= 85 ? 'High-Velocity AI Catalyst' : 'Cross-Era Cultural Synthesizer',
-      aiSummary: `Chronologically ${cusp.generation.name} (${birthYear}), your behavioral DNA pulls toward ${dom.name} (${dnaBreakdown[0].percentage}%) with AI Readiness at ${behavioralScores.aiReadiness}/100.`,
+      archetypeTitle: behavioralScores.aiReadiness >= 85 ? 'Future-Forward Trailblazer' : 'Cross-Era Cultural Bridge',
+      aiSummary: `Born in ${birthYear} (${cusp.generation.name}), your everyday mindset aligns most closely with ${dom.name} (${dnaBreakdown[0].percentage}%) — blending ${dom.shortName} adaptability with your cohort’s values.`,
       dnaBreakdown,
       behavioralScores,
     };

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Search,
-  Sparkles,
   Paintbrush,
   ArrowRight,
   Dna,
@@ -87,7 +86,7 @@ export default function ExplorerPage({ onNavigate }) {
 
   return (
     <div className="space-y-8">
-      {/* 1. CRYSTAL-CLEAR HERO: Purpose + Instant Year Decoder + Live Chrono-Reel */}
+      {/* 1. HERO: Universal Human Story + Birth-Year Finder + Live Chrono-Reel */}
       <section className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
         <SpotlightCard className="p-6 sm:p-7 lg:col-span-5">
           <div className="flex h-full flex-col justify-between">
@@ -97,20 +96,20 @@ export default function ExplorerPage({ onNavigate }) {
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
               >
                 <Layers size={12} />
-                <span>Cross-Generational Communication OS</span>
+                <span>1883–2069 · Generations & Culture</span>
               </span>
 
               <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-[34px] leading-[1.14]">
-                Bridge the Gap Between Boomers, Gen Z & AI-Era Beta.
+                Every Generation Sees the World Differently. Explore Why.
               </h1>
               <p className="mt-2.5 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                Built for teams, founders, and creators: decode any birth year, check why a message alienates younger or older audiences, and adapt tone across eras.
+                From your grandparents’ stories to children growing up today—discover what shaped each generation, compare mindsets, and learn how to communicate across ages.
               </p>
 
               {/* Interactive Birth-Year Decoder */}
               <div className="genos-elevated mt-5 p-4">
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                  Instant Cohort & Cusp Lookup (1883–2069)
+                  Find Any Birth Year (1883–2069)
                 </p>
                 <form
                   onSubmit={(e) => {
@@ -125,7 +124,7 @@ export default function ExplorerPage({ onNavigate }) {
                     max={2069}
                     value={birthYearInput}
                     onChange={(e) => setBirthYearInput(e.target.value)}
-                    placeholder="Birth year (e.g. 1996)"
+                    placeholder="Enter year (e.g. 1996)"
                     className="w-full rounded-xl border px-3.5 py-2 font-mono text-sm font-bold outline-none"
                     style={{
                       borderColor: 'var(--border-color)',
@@ -137,7 +136,7 @@ export default function ExplorerPage({ onNavigate }) {
                     type="submit"
                     className="genos-btn-primary shrink-0 rounded-xl px-4 py-2 text-xs font-bold"
                   >
-                    Decode
+                    Explore
                   </button>
                 </form>
 
@@ -179,7 +178,7 @@ export default function ExplorerPage({ onNavigate }) {
                           </span>
                           {lookupResult.cuspStatus === 'cusper' && (
                             <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-400">
-                              Cusp
+                              Boundary Year
                             </span>
                           )}
                         </div>
@@ -196,7 +195,7 @@ export default function ExplorerPage({ onNavigate }) {
                         color: lookupResult.generation.badgeColor,
                       }}
                     >
-                      Try Theme
+                      Era Theme
                     </button>
                   </div>
                 )}
@@ -209,19 +208,19 @@ export default function ExplorerPage({ onNavigate }) {
                 className="genos-btn-primary inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold sm:text-sm"
               >
                 <Dna size={15} />
-                <span>20s DNA Quiz</span>
+                <span>Take 20s Mindset Quiz</span>
                 <ArrowRight size={14} />
               </button>
               <button
-                onClick={() => onNavigate('stress')}
+                onClick={() => onNavigate('council')}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold sm:text-sm"
                 style={{
                   borderColor: 'var(--border-color)',
                   backgroundColor: 'var(--bg-elevated)',
                 }}
               >
-                <ShieldAlert size={15} />
-                <span>Audit Copy</span>
+                <MessagesSquare size={15} />
+                <span>Hear Era Voices</span>
               </button>
             </div>
           </div>
@@ -233,7 +232,7 @@ export default function ExplorerPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* 2. KINETIC ERA TICKER MARQUEE (Current UI Trend) */}
+      {/* 2. KINETIC ERA TICKER MARQUEE */}
       <div
         className="overflow-hidden rounded-2xl border py-2.5 backdrop-blur-md"
         style={{ borderColor: 'var(--border-color)', backgroundColor: 'color-mix(in srgb, var(--bg-surface) 76%, transparent)' }}
@@ -256,25 +255,23 @@ export default function ExplorerPage({ onNavigate }) {
         </div>
       </div>
 
-      {/* 3. WHY GENOS EXISTS: Interactive Bento Showcase with Live Before/After Demo */}
+      {/* 3. PRACTICAL VALUE FOR EVERYONE: Live Message Improvement Example + 3 Activities */}
       <section className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="font-display text-xl font-bold sm:text-2xl">What You Can Do in GenOS</h2>
-            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-              Practical tools for hiring, marketing, product copy, and generational understanding.
-            </p>
-          </div>
+        <div>
+          <h2 className="font-display text-xl font-bold sm:text-2xl">Explore, Connect & Understand</h2>
+          <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+            Whether you are curious about family history, navigating work across ages, or crafting a message that lands well.
+          </p>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-12">
-          {/* Live Interactive Before/After Use-Case Demo Card */}
+          {/* Interactive Everyday Message Before/After Card */}
           <SpotlightCard className="p-5 lg:col-span-6" accent="#d93870">
             <div className="flex h-full flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: '#d93870' }}>
-                    <ShieldAlert size={14} /> Real Example: Why Hiring Copy Fails
+                    <ShieldAlert size={14} /> Why Words Land Differently by Age
                   </span>
                   <button
                     onClick={() => setShowRewrite((s) => !s)}
@@ -285,7 +282,7 @@ export default function ExplorerPage({ onNavigate }) {
                       color: showRewrite ? '#22c55e' : 'var(--text-primary)',
                     }}
                   >
-                    {showRewrite ? 'After GenOS (91% Fit)' : 'See GenOS Fix'}
+                    {showRewrite ? 'After Polish (94% Fit)' : 'Try Better Version'}
                   </button>
                 </div>
 
@@ -293,19 +290,19 @@ export default function ExplorerPage({ onNavigate }) {
                   {!showRewrite ? (
                     <>
                       <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-amber-400">
-                        <AlertTriangle size={13} /> Original Draft · 36% Gen Z Resonance
+                        <AlertTriangle size={13} /> Original Message · 34% Younger Gen Trust
                       </div>
                       <p style={{ color: 'var(--text-muted)' }}>
-                        “We are a fast-paced family looking for a rockstar 10x ninja developer to hustle hard in-office 5 days a week! Competitive salary.”
+                        “Mandatory attendance! We expect everyone to hustle nonstop like a family and put in extra hours with zero excuses. Pay depends on experience.”
                       </p>
                     </>
                   ) : (
                     <>
                       <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-emerald-400">
-                        <CheckCircle2 size={13} /> GenOS Rewrite · 91% Cross-Era Fit
+                        <CheckCircle2 size={13} /> Polished Version · 94% All-Ages Resonance
                       </div>
                       <p>
-                        “Lead Full-Stack Engineer ($140k–$170k · Hybrid). Join an autonomous 18-person product team building clean-energy tools with clear scope and mentorship.”
+                        “Join a supportive, high-trust team with clear goals, fair transparent pay, healthy work-life balance, and genuine respect for your time.”
                       </p>
                     </>
                   )}
@@ -314,44 +311,44 @@ export default function ExplorerPage({ onNavigate }) {
 
               <div className="flex items-center justify-between text-xs">
                 <span style={{ color: 'var(--text-muted)' }}>
-                  Test your own job ads, emails, or landing copy.
+                  Test your own announcements, invitations, or job posts.
                 </span>
                 <button
                   onClick={() => onNavigate('stress')}
                   className="inline-flex items-center gap-1 font-bold hover:underline"
                   style={{ color: 'var(--accent)' }}
                 >
-                  Open Audit Tool <ArrowRight size={13} />
+                  Open Message Check <ArrowRight size={13} />
                 </button>
               </div>
             </div>
           </SpotlightCard>
 
-          {/* 3 Bento Action Cards */}
+          {/* 3 Bento Discovery Cards */}
           <div className="grid gap-4 sm:grid-cols-3 lg:col-span-6">
             {[
               {
                 id: 'dna',
                 icon: Dna,
-                title: 'Test Mindset vs. Age',
-                desc: 'Born in 1996, but think like Gen X or Gen Alpha? Check your 6-axis behavioral DNA in 20 seconds.',
-                cta: 'Take 5-Tap Quiz',
+                title: 'Age vs. Mindset',
+                desc: 'Born in 1996, yet have habits from the 1980s or 2020s? Discover your personal blend in 5 quick taps.',
+                cta: 'Mindset Quiz',
                 color: '#6f67c4',
               },
               {
                 id: 'council',
                 icon: MessagesSquare,
-                title: 'Simulate Real Debates',
-                desc: 'Ask how Boomers, Gen X, Millennials, and Gen Beta view remote work, money, or AI.',
-                cta: 'Convene Council',
+                title: 'Hear Every Side',
+                desc: 'Ask a big question about family, career, or life and hear how different eras think about it.',
+                cta: 'Open Roundtable',
                 color: '#2aa298',
               },
               {
                 id: 'translator',
                 icon: ArrowLeftRight,
-                title: 'Translate Tone Across Eras',
-                desc: 'Convert Slack jargon into an executive memo—or make formal policy clear for Gen Z & Alpha.',
-                cta: 'Translate Text',
+                title: 'Bridge the Tone',
+                desc: 'Adapt any text so it sounds respectful to elders, natural to peers, and engaging to younger readers.',
+                cta: 'Try Tone Shift',
                 color: '#3b82c4',
               },
             ].map((card) => {
@@ -387,13 +384,13 @@ export default function ExplorerPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* 4. BENTO 11-GENERATION TIMELINE + TABBED INSPECTOR */}
+      {/* 4. 11 GENERATIONS TIMELINE & CLEAN INSPECTOR */}
       <section ref={inspectorRef} className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-display text-xl font-bold sm:text-2xl">11 Generations Reference (1883–2069)</h2>
+            <h2 className="font-display text-xl font-bold sm:text-2xl">The 11 Generations (1883–2069)</h2>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              Click any era to inspect milestones, tech, slang, and Pew vs. McCrindle boundaries.
+              Tap any era to see the events, inventions, expressions, and values that shaped it.
             </p>
           </div>
 
@@ -406,7 +403,7 @@ export default function ExplorerPage({ onNavigate }) {
             <input
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Search eras (e.g. 'AI', 'cassette', 'WWII')"
+              placeholder="Search (e.g. 'radio', 'vinyl', 'AI')"
               className="w-full rounded-xl border py-2 pl-9 pr-3 text-xs outline-none"
               style={{
                 borderColor: 'var(--border-color)',
@@ -471,9 +468,9 @@ export default function ExplorerPage({ onNavigate }) {
               <div className="flex flex-wrap items-center gap-2">
                 <div className="flex rounded-xl p-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
                   {[
-                    { id: 'overview', label: 'Overview' },
-                    { id: 'tech', label: 'Tech & Slang' },
-                    { id: 'trust', label: 'Cusp & Trust' },
+                    { id: 'overview', label: 'Story & Values' },
+                    { id: 'tech', label: 'Everyday Life & Slang' },
+                    { id: 'trust', label: 'Dates & Trust' },
                   ].map((t) => (
                     <button
                       key={t.id}
@@ -495,7 +492,7 @@ export default function ExplorerPage({ onNavigate }) {
                   style={{ backgroundColor: inspectedGen.badgeColor }}
                 >
                   <Paintbrush size={13} />
-                  <span>{activeEraSlug === inspectedGen.slug ? 'Reset UI' : 'Shift UI'}</span>
+                  <span>{activeEraSlug === inspectedGen.slug ? 'Default Look' : 'Wear This Era'}</span>
                 </button>
               </div>
             </div>
@@ -518,7 +515,7 @@ export default function ExplorerPage({ onNavigate }) {
                 </div>
                 <div className="genos-elevated p-4">
                   <h4 className="mb-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                    Key Milestones
+                    Defining Moments
                   </h4>
                   <ul className="space-y-1.5 text-xs">
                     {inspectedGen.historicalMilestones?.slice(0, 3).map((m) => (
@@ -538,7 +535,7 @@ export default function ExplorerPage({ onNavigate }) {
               <div className="mt-5 grid gap-5 md:grid-cols-2">
                 <div className="genos-elevated p-4">
                   <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                    <Cpu size={13} /> Signature Tech
+                    <Cpu size={13} /> Iconic Objects & Tools
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
                     {inspectedGen.techArtifacts?.map((item) => (
@@ -554,7 +551,7 @@ export default function ExplorerPage({ onNavigate }) {
                 </div>
                 <div className="genos-elevated p-4">
                   <h4 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                    <MessageCircle size={13} /> Popular Slang
+                    <MessageCircle size={13} /> Everyday Expressions
                   </h4>
                   <div className="space-y-2 text-xs">
                     {inspectedGen.slangLexicon?.slice(0, 2).map((s) => (
@@ -574,15 +571,15 @@ export default function ExplorerPage({ onNavigate }) {
               <div className="mt-5 grid gap-5 md:grid-cols-2">
                 <div className="genos-elevated p-4 text-xs space-y-1.5">
                   <h4 className="flex items-center gap-1.5 font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-                    <GitCompare size={13} /> Pew vs. McCrindle
+                    <GitCompare size={13} /> Year Ranges (Pew vs. McCrindle)
                   </h4>
-                  <p><strong>Pew:</strong> {inspectedGen.pewRange}</p>
+                  <p><strong>Pew Research:</strong> {inspectedGen.pewRange}</p>
                   <p><strong>McCrindle:</strong> {inspectedGen.mccrindleRange}</p>
                   <p style={{ color: 'var(--text-muted)' }}>{inspectedGen.boundaryNote}</p>
                 </div>
                 <div className="genos-elevated p-4 text-xs space-y-1.5">
                   <h4 className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-emerald-400">
-                    <ShieldCheck size={13} /> What Earns Trust
+                    <ShieldCheck size={13} /> What Builds Respect & Trust
                   </h4>
                   <ul className="list-disc space-y-1 pl-4" style={{ color: 'var(--text-muted)' }}>
                     {inspectedGen.trustTriggers?.slice(0, 3).map((t) => (

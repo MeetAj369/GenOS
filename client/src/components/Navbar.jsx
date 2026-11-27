@@ -6,7 +6,7 @@ import {
   Dna,
   ShieldAlert,
   Rocket,
-  Cpu,
+  BookOpen,
   UserCheck,
   LogOut,
   LogIn,
@@ -17,16 +17,16 @@ import { useGenOs } from '../context/GenOsContext.jsx';
 import GenOsLogo from './GenOsLogo.jsx';
 
 export const NAV_TABS = [
-  { id: 'explorer', label: 'Home', icon: Compass },
-  { id: 'dna', label: 'DNA Quiz', icon: Dna },
-  { id: 'council', label: 'AI Council', icon: MessagesSquare },
-  { id: 'translator', label: 'Translator', icon: ArrowLeftRight },
-  { id: 'stress', label: 'Audit Copy', icon: ShieldAlert },
-  { id: 'future', label: '2069 Lab', icon: Rocket },
+  { id: 'explorer', label: 'Discover', icon: Compass },
+  { id: 'dna', label: 'Mindset Quiz', icon: Dna },
+  { id: 'council', label: 'Roundtable', icon: MessagesSquare },
+  { id: 'translator', label: 'Tone Shift', icon: ArrowLeftRight },
+  { id: 'stress', label: 'Message Check', icon: ShieldAlert },
+  { id: 'future', label: 'Future 2069', icon: Rocket },
 ];
 
-export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenSystem }) {
-  const { user, logout, systemStatus, activeGeneration, colorMode, toggleColorMode } = useGenOs();
+export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide }) {
+  const { user, logout, activeGeneration, colorMode, toggleColorMode } = useGenOs();
 
   return (
     <header
@@ -37,7 +37,7 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenSyste
       }}
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        {/* Dynamic Brand Logo */}
+        {/* Brand */}
         <button
           onClick={() => onSelectTab('explorer')}
           className="group flex items-center gap-2.5 text-left"
@@ -63,12 +63,12 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenSyste
               </span>
             </div>
             <p className="text-[11px] leading-none" style={{ color: 'var(--text-muted)' }}>
-              {activeGeneration ? `Era: ${activeGeneration.shortName}` : 'ChronoShift + CuspLab'}
+              {activeGeneration ? `Theme: ${activeGeneration.shortName}` : '11 Generations · Culture & Mindset'}
             </p>
           </div>
         </button>
 
-        {/* Clean Pill Dock Navigation */}
+        {/* Pill Dock Navigation */}
         <nav
           className="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-2xl border p-1 lg:order-2 lg:w-auto"
           style={{
@@ -98,9 +98,8 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenSyste
           })}
         </nav>
 
-        {/* Right Controls: Light/Dark Switch + Status + Auth */}
+        {/* Right Controls */}
         <div className="order-2 flex items-center gap-2 lg:order-3">
-          {/* Explicit Dark / Light Mode Switch */}
           <button
             onClick={toggleColorMode}
             title={colorMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -125,8 +124,8 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenSyste
           </button>
 
           <button
-            onClick={onOpenSystem}
-            title="Live Engine Telemetry"
+            onClick={onOpenGuide}
+            title="How GenOS works"
             className="flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-85"
             style={{
               borderColor: 'var(--border-color)',
@@ -134,13 +133,8 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenSyste
               color: 'var(--text-primary)',
             }}
           >
-            <Cpu size={14} style={{ color: 'var(--accent)' }} />
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{
-                backgroundColor: systemStatus?.database?.connected ? '#22c55e' : '#eab308',
-              }}
-            />
+            <BookOpen size={14} style={{ color: 'var(--accent)' }} />
+            <span className="hidden sm:inline">Guide</span>
           </button>
 
           {user ? (

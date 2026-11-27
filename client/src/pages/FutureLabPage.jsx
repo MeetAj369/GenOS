@@ -3,6 +3,7 @@ import { Rocket, GraduationCap, Briefcase, Users, Eye, Loader2, Sparkles } from 
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
 import EraAvatar from '../components/EraAvatar.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
 
 const FUTURE_COHORTS = [
   { slug: 'beta', label: 'Gen Beta', years: '2025–2039', color: '#d93870' },
@@ -48,23 +49,26 @@ export default function FutureLabPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <section className="genos-surface p-6">
+      <SpotlightCard className="p-6" accent={activeMeta.color}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
             >
-              <Rocket size={12} /> 2025–2069 Simulator
+              <Rocket size={12} /> 2025–2069 Look Ahead
             </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold">Future Scenario Lab</h1>
+            <h1 className="mt-1.5 font-display text-2xl font-bold">Imagine Tomorrow’s Generations</h1>
+            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+              Adjust how fast schools, cities, and daily tools evolve to preview life for children born through 2069.
+            </p>
           </div>
           <button
             onClick={() => shiftEra(targetGen)}
             className="rounded-xl border px-3 py-1.5 text-xs font-semibold"
             style={{ borderColor: activeMeta.color, color: activeMeta.color }}
           >
-            Preview {activeMeta.label} Theme
+            Preview {activeMeta.label} Look
           </button>
         </div>
 
@@ -93,10 +97,10 @@ export default function FutureLabPage() {
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {[
-            { key: 'aiAutonomy', label: 'AI Autonomy' },
-            { key: 'spatialComputing', label: 'Spatial / AR Tech' },
-            { key: 'longevityWorkweek', label: 'Flexible Work & Longevity' },
-            { key: 'climateUrbanShift', label: 'Clean Energy & Eco-Cities' },
+            { key: 'aiAutonomy', label: 'Everyday Smart Assistance' },
+            { key: 'spatialComputing', label: 'Smart Eyewear & Interactive Spaces' },
+            { key: 'longevityWorkweek', label: 'Flexible Work & Longer Healthy Lives' },
+            { key: 'climateUrbanShift', label: 'Clean Energy & Greener Cities' },
           ].map((s) => (
             <div key={s.key} className="genos-elevated p-3.5">
               <div className="mb-1 flex justify-between text-xs font-semibold">
@@ -123,37 +127,39 @@ export default function FutureLabPage() {
           style={{ backgroundColor: activeMeta.color }}
         >
           {loading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-          <span>{loading ? 'Simulating...' : `Simulate ${activeMeta.label}`}</span>
+          <span>{loading ? 'Imagining...' : `Preview ${activeMeta.label} World`}</span>
         </button>
-      </section>
+      </SpotlightCard>
 
       {activeScenario && (
-        <section className="genos-surface p-6 space-y-4">
-          <div>
-            <h2 className="font-display text-xl font-bold">{activeScenario.title}</h2>
-            <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-              {activeScenario.headline}
-            </p>
+        <SpotlightCard className="p-6" accent={activeMeta.color}>
+          <div className="space-y-4">
+            <div>
+              <h2 className="font-display text-xl font-bold">{activeScenario.title}</h2>
+              <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+                {activeScenario.headline}
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { icon: GraduationCap, label: 'Schools & Learning', text: activeScenario.educationOutlook },
+                { icon: Briefcase, label: 'Work & Purpose', text: activeScenario.careerLandscape },
+                { icon: Users, label: 'Community & Friendships', text: activeScenario.socialNorms },
+                { icon: Eye, label: 'Everyday Life', text: activeScenario.dailyInterface },
+              ].map((q) => {
+                const Icon = q.icon;
+                return (
+                  <div key={q.label} className="genos-elevated p-4">
+                    <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase" style={{ color: 'var(--accent)' }}>
+                      <Icon size={13} /> {q.label}
+                    </p>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>{q.text}</p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              { icon: GraduationCap, label: 'Learning', text: activeScenario.educationOutlook },
-              { icon: Briefcase, label: 'Careers', text: activeScenario.careerLandscape },
-              { icon: Users, label: 'Culture', text: activeScenario.socialNorms },
-              { icon: Eye, label: 'Daily Tech', text: activeScenario.dailyInterface },
-            ].map((q) => {
-              const Icon = q.icon;
-              return (
-                <div key={q.label} className="genos-elevated p-4">
-                  <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase" style={{ color: 'var(--accent)' }}>
-                    <Icon size={13} /> {q.label}
-                  </p>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>{q.text}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        </SpotlightCard>
       )}
     </div>
   );

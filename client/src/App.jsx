@@ -2,7 +2,7 @@ import React from 'react';
 import Navbar from './components/Navbar.jsx';
 import ChronoRail from './components/ChronoRail.jsx';
 import AuthModal from './components/AuthModal.jsx';
-import SystemDrawer from './components/SystemDrawer.jsx';
+import GuideModal from './components/GuideModal.jsx';
 import ExplorerPage from './pages/ExplorerPage.jsx';
 import CouncilPage from './pages/CouncilPage.jsx';
 import TranslatorPage from './pages/TranslatorPage.jsx';
@@ -15,7 +15,7 @@ export default function App() {
   const { activeTheme, loadingBoot } = useGenOs();
   const [activeTab, setActiveTab] = React.useState('explorer');
   const [authOpen, setAuthOpen] = React.useState(false);
-  const [systemOpen, setSystemOpen] = React.useState(false);
+  const [guideOpen, setGuideOpen] = React.useState(false);
 
   const textureClass =
     activeTheme?.texture && activeTheme.texture !== 'none'
@@ -41,7 +41,7 @@ export default function App() {
           activeTab={activeTab}
           onSelectTab={setActiveTab}
           onOpenAuth={() => setAuthOpen(true)}
-          onOpenSystem={() => setSystemOpen(true)}
+          onOpenGuide={() => setGuideOpen(true)}
         />
         <ChronoRail />
 
@@ -49,7 +49,7 @@ export default function App() {
           {loadingBoot ? (
             <div className="genos-surface flex h-64 items-center justify-center">
               <p className="font-display text-sm font-semibold animate-pulse" style={{ color: 'var(--text-muted)' }}>
-                Initializing GenOS · Loading 1883–2069 Generational Intelligence...
+                Loading 1883–2069 Generations...
               </p>
             </div>
           ) : (
@@ -70,17 +70,17 @@ export default function App() {
         >
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
             <span>
-              <strong style={{ color: 'var(--text-primary)' }}>GenOS</strong> — Generational Intelligence & Cross-Era Communication OS
+              <strong style={{ color: 'var(--text-primary)' }}>GenOS</strong> · 186 Years of Human Generations, Culture & Mindset
             </span>
             <span>
-              Built on Pew Research Center & McCrindle cohort benchmarks (1883–2069).
+              Cohort spans informed by Pew Research Center & McCrindle (1883–2069).
             </span>
           </div>
         </footer>
       </div>
 
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
-      <SystemDrawer isOpen={systemOpen} onClose={() => setSystemOpen(false)} />
+      <GuideModal isOpen={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>
   );
 }

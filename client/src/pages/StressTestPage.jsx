@@ -3,9 +3,10 @@ import { ShieldAlert, Sparkles, Check, Copy, Loader2 } from 'lucide-react';
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
 import EraAvatar from '../components/EraAvatar.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
 
 const PRESET =
-  'We are a fast-paced family looking for a rockstar 10x ninja developer to hustle hard, crush deadlines in-office 5 days a week! Competitive salary based on experience.';
+  'Mandatory attendance! We are a fast-paced family looking for a rockstar ninja who hustles nonstop 5 days a week with zero excuses. Pay depends on experience.';
 
 export default function StressTestPage() {
   const { generations, refreshSystemStatus } = useGenOs();
@@ -45,7 +46,7 @@ export default function StressTestPage() {
       const res = await apiRequest('/api/stress-tests/analyze', {
         method: 'POST',
         body: {
-          title: `${category.replace('_', ' ')} audit`,
+          title: 'Message Check',
           category,
           inputText: inputText.trim(),
           targetGenerations: targetSlugs,
@@ -68,16 +69,19 @@ export default function StressTestPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <section className="genos-surface p-6">
+      <SpotlightCard className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
             >
-              <ShieldAlert size={12} /> Copy & Policy Audit
+              <ShieldAlert size={12} /> Message & Tone Check
             </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold">Audit Message Resonance</h1>
+            <h1 className="mt-1.5 font-display text-2xl font-bold">Check How Your Words Land Across Ages</h1>
+            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+              Spot blind spots in invitations, announcements, job posts, or everyday notes before hitting send.
+            </p>
           </div>
 
           <select
@@ -90,10 +94,10 @@ export default function StressTestPage() {
               color: 'var(--text-primary)',
             }}
           >
-            <option value="job_posting">Job Posting</option>
-            <option value="marketing">Marketing Ad</option>
-            <option value="policy">Workplace Policy</option>
-            <option value="ui_copy">Product UI Copy</option>
+            <option value="job_posting">Workplace & Hiring</option>
+            <option value="marketing">Event or Brand Invite</option>
+            <option value="policy">School or Team Policy</option>
+            <option value="general">Everyday / Family Note</option>
           </select>
         </div>
 
@@ -102,7 +106,7 @@ export default function StressTestPage() {
             rows={3}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="Paste job ad, marketing copy, or team memo..."
+            placeholder="Paste an announcement, event invite, job notice, or message..."
             className="w-full rounded-xl border p-3.5 text-sm outline-none"
             style={{
               borderColor: 'var(--border-color)',
@@ -139,33 +143,35 @@ export default function StressTestPage() {
               className="genos-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
             >
               {loading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-              <span>{loading ? 'Auditing...' : 'Run Audit'}</span>
+              <span>{loading ? 'Checking...' : 'Check Message'}</span>
             </button>
           </div>
           {error && <p className="text-xs text-red-400">{error}</p>}
         </form>
-      </section>
+      </SpotlightCard>
 
       {activeReport && (
         <section className="space-y-4">
-          <div className="genos-surface flex flex-wrap items-center justify-between gap-4 p-5">
-            <div>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Overall Harmony Score</p>
-              <p className="font-display text-3xl font-bold" style={{ color: 'var(--accent)' }}>
-                {activeReport.overallHarmonyScore}/100
-              </p>
+          <SpotlightCard className="p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>All-Ages Resonance Score</p>
+                <p className="font-display text-3xl font-bold" style={{ color: 'var(--accent)' }}>
+                  {activeReport.overallHarmonyScore}/100
+                </p>
+              </div>
+              <div className="h-3 w-full max-w-xs overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${activeReport.overallHarmonyScore}%`, backgroundColor: 'var(--accent)' }}
+                />
+              </div>
             </div>
-            <div className="h-3 w-full max-w-xs overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{ width: `${activeReport.overallHarmonyScore}%`, backgroundColor: 'var(--accent)' }}
-              />
-            </div>
-          </div>
+          </SpotlightCard>
 
           <div className="grid gap-3 sm:grid-cols-2">
             {activeReport.cohortScores?.map((c) => (
-              <div key={c.generationSlug} className="genos-surface p-4">
+              <SpotlightCard key={c.generationSlug} className="p-4" accent={c.color}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <EraAvatar slug={c.generationSlug} color={c.color} size="sm" />
@@ -179,18 +185,18 @@ export default function StressTestPage() {
                   </span>
                 </div>
                 <p className="mt-2.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  <strong style={{ color: 'var(--text-primary)' }}>Flag:</strong> {c.frictionFlags?.[0]}
+                  <strong style={{ color: 'var(--text-primary)' }}>Watchout:</strong> {c.frictionFlags?.[0]}
                 </p>
                 <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  <strong style={{ color: 'var(--accent)' }}>Fix:</strong> {c.suggestedEdit}
+                  <strong style={{ color: 'var(--accent)' }}>Tip:</strong> {c.suggestedEdit}
                 </p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
 
-          <div className="genos-surface border-2 p-5" style={{ borderColor: 'var(--accent)' }}>
+          <SpotlightCard className="border-2 p-5" style={{ borderColor: 'var(--accent)' }}>
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold">Improved Cross-Era Rewrite</h3>
+              <h3 className="font-display text-sm font-bold">Polished All-Ages Version</h3>
               <button
                 onClick={() => copyRewrite(activeReport.unifiedRewrite)}
                 className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs"
@@ -203,7 +209,7 @@ export default function StressTestPage() {
             <p className="genos-elevated whitespace-pre-line p-3.5 text-sm leading-relaxed">
               {activeReport.unifiedRewrite}
             </p>
-          </div>
+          </SpotlightCard>
         </section>
       )}
     </div>

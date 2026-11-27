@@ -24,6 +24,8 @@ import {
   Disc,
   Globe,
   Orbit,
+  Award,
+  Compass,
 } from 'lucide-react';
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
@@ -52,6 +54,8 @@ const OPTION_ICONS = {
   Disc,
   Globe,
   Orbit,
+  Award,
+  Compass,
 };
 
 export default function DnaProfilerPage() {
@@ -136,11 +140,11 @@ export default function DnaProfilerPage() {
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
             >
-              <Zap size={12} /> 20-Second Behavioral Check
+              <Zap size={12} /> 20-Second Check
             </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold">Generational DNA Quiz</h1>
+            <h1 className="mt-1.5 font-display text-2xl font-bold">Generational Mindset Quiz</h1>
             <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-              Discover if your daily habits match your birth year—or lean decades older or younger.
+              Does your everyday style match your birth year—or lean decades older or younger?
             </p>
           </div>
 
@@ -166,7 +170,7 @@ export default function DnaProfilerPage() {
                 color: subTab === 'analytics' ? '#fff' : 'var(--text-muted)',
               }}
             >
-              <BarChart3 size={13} /> Community ({analytics?.summary?.totalProfiles || 0})
+              <BarChart3 size={13} /> Trends ({analytics?.summary?.totalProfiles || 0})
             </button>
           </div>
         </div>
@@ -177,7 +181,7 @@ export default function DnaProfilerPage() {
           <div className="grid gap-3 border-b pb-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
             <div>
               <label className="mb-1 block text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-                Birth Year
+                Your Birth Year
               </label>
               <input
                 type="number"
@@ -195,7 +199,7 @@ export default function DnaProfilerPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-                Nickname (Optional)
+                Your Name (Optional)
               </label>
               <input
                 value={displayName}
@@ -238,7 +242,7 @@ export default function DnaProfilerPage() {
 
               <h2 className="font-display text-xl font-bold sm:text-2xl">{currentQuestion.prompt}</h2>
               <p className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
-                {currentQuestion.subtitle} — select one option:
+                {currentQuestion.subtitle} — pick the option closest to you:
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -282,7 +286,7 @@ export default function DnaProfilerPage() {
 
               {submitting && (
                 <p className="mt-4 flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-                  <Sparkles size={14} className="animate-spin" /> Calculating your Generational DNA...
+                  <Sparkles size={14} className="animate-spin" /> Building your generational blend...
                 </p>
               )}
               {error && <p className="mt-3 text-xs text-red-400">{error}</p>}
@@ -301,7 +305,7 @@ export default function DnaProfilerPage() {
                     {result.profile.archetypeTitle}
                   </span>
                   <span className="rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    Drift: {result.profile.eraDriftYears >= 0 ? `+${result.profile.eraDriftYears}` : result.profile.eraDriftYears} yrs
+                    Mindset Shift: {result.profile.eraDriftYears >= 0 ? `+${result.profile.eraDriftYears}` : result.profile.eraDriftYears} yrs
                   </span>
                 </div>
                 <h2 className="mt-2 font-display text-2xl font-bold">
@@ -370,9 +374,9 @@ export default function DnaProfilerPage() {
         <section className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { label: 'Total Profiles', val: analytics.summary?.totalProfiles || 0 },
-              { label: 'Avg Era Drift', val: `${(analytics.summary?.avgDriftYears || 0) >= 0 ? '+' : ''}${Math.round(analytics.summary?.avgDriftYears || 0)} yrs` },
-              { label: 'Avg AI Readiness', val: `${Math.round(analytics.summary?.avgAiReadiness || 0)}/100` },
+              { label: 'People Assessed', val: analytics.summary?.totalProfiles || 0 },
+              { label: 'Average Era Shift', val: `${(analytics.summary?.avgDriftYears || 0) >= 0 ? '+' : ''}${Math.round(analytics.summary?.avgDriftYears || 0)} yrs` },
+              { label: 'Future-Tool Comfort', val: `${Math.round(analytics.summary?.avgAiReadiness || 0)}/100` },
             ].map((s) => (
               <SpotlightCard key={s.label} className="p-4">
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{s.label}</p>
@@ -382,7 +386,7 @@ export default function DnaProfilerPage() {
           </div>
 
           <SpotlightCard className="p-5">
-            <h3 className="mb-3 font-display text-sm font-bold">Recent Community DNA Passports</h3>
+            <h3 className="mb-3 font-display text-sm font-bold">Recent Mindset Blends</h3>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {analytics.recentProfiles?.map((p) => (
                 <div key={p._id} className="genos-elevated flex items-center justify-between p-3 text-xs">

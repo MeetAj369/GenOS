@@ -46,12 +46,12 @@ export default function AuthModal({ isOpen, onClose }) {
         <div className="mb-4 flex items-center gap-2">
           <Sparkles size={18} style={{ color: 'var(--accent)' }} />
           <h2 className="font-display text-xl font-bold">
-            {mode === 'register' ? 'Create Your GenOS Vault' : 'Sign In to GenOS'}
+            {mode === 'register' ? 'Save Your Profile' : 'Welcome Back'}
           </h2>
         </div>
 
         <p className="mb-5 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          GenOS works fully in guest mode—signing in links your Generational DNA Profiles, Debates, and UI era preference to your MongoDB account.
+          You can explore everything freely without signing in—create a quick profile anytime to keep your Mindset Quiz results and favorite discussions saved.
         </p>
 
         <div
@@ -166,10 +166,9 @@ export default function AuthModal({ isOpen, onClose }) {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 w-full rounded-xl py-2.5 text-sm font-semibold text-white transition-opacity disabled:opacity-50"
-            style={{ backgroundColor: 'var(--accent)' }}
+            className="genos-btn-primary mt-2 w-full rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"
           >
-            {submitting ? 'Please wait...' : mode === 'register' ? 'Create Vault & Continue' : 'Sign In'}
+            {submitting ? 'Please wait...' : mode === 'register' ? 'Save & Continue' : 'Sign In'}
           </button>
         </form>
       </div>

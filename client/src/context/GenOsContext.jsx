@@ -17,6 +17,8 @@ const STUDIO_DARK = {
   accentSoft: 'rgba(124, 140, 255, 0.15)',
   border: 'rgba(148, 163, 184, 0.18)',
   shadow: '0 14px 34px -12px rgba(0, 0, 0, 0.5)',
+  borderStyle: 'solid',
+  borderWidth: '1px',
   fontDisplay: "'Space Grotesk', system-ui, sans-serif",
   fontBody: "'Inter', system-ui, sans-serif",
   radius: '20px',
@@ -37,6 +39,8 @@ const STUDIO_LIGHT = {
   accentSoft: 'rgba(79, 70, 229, 0.11)',
   border: 'rgba(15, 23, 42, 0.1)',
   shadow: '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+  borderStyle: 'solid',
+  borderWidth: '1px',
   fontDisplay: "'Space Grotesk', system-ui, sans-serif",
   fontBody: "'Inter', system-ui, sans-serif",
   radius: '20px',
@@ -48,18 +52,21 @@ function resolveTheme(activeGeneration, colorMode) {
   if (!activeGeneration?.uiTheme) return baseStudio;
 
   const era = activeGeneration.uiTheme;
-  // If user explicitly toggled Light/Dark opposite the era's native polarity, preserve the era's accent & font while adapting canvas brightness cleanly!
   if (era.mode === colorMode) {
     return {
       ...era,
       accentSecondary: activeGeneration.badgeColor || era.accent,
+      borderStyle: era.borderStyle || 'solid',
+      borderWidth: era.borderWidth || '1px',
       shadow:
-        colorMode === 'light'
-          ? '0 10px 28px -10px rgba(15, 23, 42, 0.09)'
-          : '0 14px 34px -12px rgba(0, 0, 0, 0.55)',
+        era.shadow ||
+        (colorMode === 'light'
+          ? '0 10px 28px -10px rgba(15, 23, 42, 0.1)'
+          : '0 14px 34px -12px rgba(0, 0, 0, 0.55)'),
     };
   }
 
+  // User explicitly flipped Light/Dark while wearing an Era theme: preserve the Era's fonts, geometry & borders while flipping brightness cleanly
   return {
     ...baseStudio,
     id: `${era.id}-${colorMode}`,
@@ -68,6 +75,10 @@ function resolveTheme(activeGeneration, colorMode) {
     accentSecondary: era.accent || baseStudio.accentSecondary,
     accentSoft: `${activeGeneration.badgeColor}22`,
     fontDisplay: era.fontDisplay || baseStudio.fontDisplay,
+    fontBody: era.fontBody || baseStudio.fontBody,
+    borderStyle: era.borderStyle || 'solid',
+    borderWidth: era.borderWidth || '1px',
+    shadow: era.shadow || baseStudio.shadow,
     radius: era.radius || baseStudio.radius,
     texture: era.texture || baseStudio.texture,
   };
@@ -127,7 +138,6 @@ export function GenOsProvider({ children }) {
     [activeGeneration, colorMode]
   );
 
-  // Apply CSS custom properties seamlessly on era or dark/light change
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--bg-canvas', activeTheme.bgCanvas);
@@ -140,10 +150,14 @@ export function GenOsProvider({ children }) {
     root.style.setProperty('--accent-soft', activeTheme.accentSoft);
     root.style.setProperty('--border-color', activeTheme.border);
     root.style.setProperty('--shadow-card', activeTheme.shadow);
+    root.style.setProperty('--card-border-style', activeTheme.borderStyle || 'solid');
+    root.style.setProperty('--card-border-width', activeTheme.borderWidth || '1px');
     root.style.setProperty('--font-display', activeTheme.fontDisplay);
     root.style.setProperty('--font-body', activeTheme.fontBody);
     root.style.setProperty('--radius-card', activeTheme.radius);
+    document.body.style.fontFamily = activeTheme.fontBody;
     root.setAttribute('data-theme', colorMode);
+    root.setAttribute('data-era', activeEraSlug);
     localStorage.setItem('genos_era_slug', activeEraSlug);
     localStorage.setItem('genos_color_mode', colorMode);
   }, [activeEraSlug, colorMode, activeTheme]);

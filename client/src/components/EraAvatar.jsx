@@ -36,9 +36,10 @@ export default function EraAvatar({ slug, color = 'var(--accent)', size = 'md' }
 
   return (
     <div
+      aria-hidden="true"
       className={`${dims} inline-flex shrink-0 items-center justify-center rounded-xl font-bold text-white shadow-sm`}
       style={{
-        background: `linear-gradient(135deg, ${color}, ${color}cc)`,
+        backgroundColor: color,
       }}
     >
       <Icon size={iconSize} />

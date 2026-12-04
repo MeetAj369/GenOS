@@ -84,17 +84,21 @@ export default function StressTestPage() {
             </p>
           </div>
 
+          <label htmlFor="stress-category" className="sr-only">
+            Message category
+          </label>
           <select
+            id="stress-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="rounded-xl border px-3 py-1.5 text-xs font-semibold outline-none"
+            className="min-h-[42px] rounded-xl border px-3 py-1.5 text-sm font-bold"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: 'var(--bg-elevated)',
               color: 'var(--text-primary)',
             }}
           >
-            <option value="job_posting">Workplace & Hiring</option>
+            <option value="job_posting">Workplace &amp; Hiring</option>
             <option value="marketing">Event or Brand Invite</option>
             <option value="policy">School or Team Policy</option>
             <option value="general">Everyday / Family Note</option>
@@ -102,12 +106,16 @@ export default function StressTestPage() {
         </div>
 
         <form onSubmit={handleAnalyze} className="mt-4 space-y-3">
+          <label htmlFor="stress-input" className="sr-only">
+            Message text to check across generations
+          </label>
           <textarea
+            id="stress-input"
             rows={3}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Paste an announcement, event invite, job notice, or message..."
-            className="w-full rounded-xl border p-3.5 text-sm outline-none"
+            className="w-full rounded-xl border p-3.5 text-base"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: 'var(--bg-elevated)',
@@ -116,19 +124,20 @@ export default function StressTestPage() {
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {generations.map((g) => {
                 const active = targetSlugs.includes(g.slug);
                 return (
                   <button
                     key={g.slug}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleTarget(g.slug)}
-                    className="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+                    className="min-h-[38px] rounded-full border px-3 py-1 text-xs font-bold"
                     style={{
                       borderColor: active ? g.badgeColor : 'var(--border-color)',
                       backgroundColor: active ? g.badgeColor : 'var(--bg-elevated)',
-                      color: active ? '#fff' : 'var(--text-muted)',
+                      color: active ? '#fff' : 'var(--text-primary)',
                     }}
                   >
                     {g.shortName}
@@ -140,13 +149,13 @@ export default function StressTestPage() {
             <button
               type="submit"
               disabled={loading}
-              className="genos-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
+              className="genos-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold"
             >
-              {loading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+              {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
               <span>{loading ? 'Checking...' : 'Check Message'}</span>
             </button>
           </div>
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
         </form>
       </SpotlightCard>
 

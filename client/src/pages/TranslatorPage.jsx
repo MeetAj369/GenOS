@@ -87,12 +87,16 @@ export default function TranslatorPage() {
         </div>
 
         <form onSubmit={handleTranslate} className="mt-4 space-y-3">
+          <label htmlFor="translator-message" className="sr-only">
+            Message to adapt across generations
+          </label>
           <textarea
+            id="translator-message"
             rows={2}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Write any invitation, thank-you note, or message..."
-            className="w-full rounded-xl border p-3.5 text-sm outline-none"
+            className="w-full rounded-xl border p-3.5 text-base"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: 'var(--bg-elevated)',
@@ -101,19 +105,20 @@ export default function TranslatorPage() {
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {generations.map((gen) => {
                 const active = targetSlugs.includes(gen.slug);
                 return (
                   <button
                     key={gen.slug}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleTarget(gen.slug)}
-                    className="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+                    className="min-h-[38px] rounded-full border px-3 py-1 text-xs font-bold"
                     style={{
                       borderColor: active ? gen.badgeColor : 'var(--border-color)',
                       backgroundColor: active ? gen.badgeColor : 'var(--bg-elevated)',
-                      color: active ? '#fff' : 'var(--text-muted)',
+                      color: active ? '#fff' : 'var(--text-primary)',
                     }}
                   >
                     {gen.shortName}
@@ -125,13 +130,13 @@ export default function TranslatorPage() {
             <button
               type="submit"
               disabled={loading}
-              className="genos-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
+              className="genos-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold"
             >
-              {loading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+              {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
               <span>{loading ? 'Adapting...' : 'Shift Tone'}</span>
             </button>
           </div>
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
         </form>
       </SpotlightCard>
 

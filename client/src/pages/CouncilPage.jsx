@@ -120,11 +120,15 @@ export default function CouncilPage() {
 
         <form onSubmit={handleRunDebate} className="mt-4 space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row">
+            <label htmlFor="roundtable-topic" className="sr-only">
+              Ask a question for generations to compare
+            </label>
             <input
+              id="roundtable-topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="Ask any question..."
-              className="flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none"
+              className="min-h-[44px] flex-1 rounded-xl border px-4 py-2.5 text-base"
               style={{
                 borderColor: 'var(--border-color)',
                 backgroundColor: 'var(--bg-elevated)',
@@ -134,26 +138,27 @@ export default function CouncilPage() {
             <button
               type="submit"
               disabled={streaming}
-              className="genos-btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
+              className="genos-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-60"
             >
-              {streaming ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}
-              <span>{streaming ? 'Listening...' : 'Hear Voices'}</span>
+              {streaming ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+              <span>{streaming ? 'Comparing...' : 'Compare Perspectives'}</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {generations.map((gen) => {
               const active = selectedSlugs.includes(gen.slug);
               return (
                 <button
                   key={gen.slug}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleSlug(gen.slug)}
-                  className="rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all"
+                  className="min-h-[38px] rounded-full border px-3 py-1 text-xs font-bold transition-colors"
                   style={{
                     borderColor: active ? gen.badgeColor : 'var(--border-color)',
                     backgroundColor: active ? gen.badgeColor : 'var(--bg-elevated)',
-                    color: active ? '#fff' : 'var(--text-muted)',
+                    color: active ? '#fff' : 'var(--text-primary)',
                   }}
                 >
                   {gen.shortName}
@@ -161,7 +166,7 @@ export default function CouncilPage() {
               );
             })}
           </div>
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
         </form>
       </SpotlightCard>
 
@@ -187,27 +192,27 @@ export default function CouncilPage() {
                     {r.stance}
                   </span>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed">{r.argument}</p>
+                <p className="mt-3 text-base leading-relaxed">{r.argument}</p>
               </SpotlightCard>
             ))}
           </div>
 
           {liveSynthesis && (
             <SpotlightCard className="border-2 p-5" style={{ borderColor: 'var(--accent)' }}>
-              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
-                <Scale size={16} style={{ color: 'var(--accent)' }} /> Finding Common Ground
+              <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-bold">
+                <Scale size={18} style={{ color: 'var(--accent)' }} aria-hidden="true" /> Finding Common Ground
               </h3>
-              <div className="grid gap-3 sm:grid-cols-3 text-xs">
-                <div className="genos-elevated p-3">
-                  <p className="mb-1 font-bold text-emerald-400">Where All Agree</p>
+              <div className="grid gap-3 sm:grid-cols-3 text-base">
+                <div className="genos-elevated p-4">
+                  <p className="mb-1 text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Where All Agree</p>
                   <p style={{ color: 'var(--text-muted)' }}>{liveSynthesis.consensus}</p>
                 </div>
-                <div className="genos-elevated p-3">
-                  <p className="mb-1 font-bold text-amber-400">Where They Differ</p>
+                <div className="genos-elevated p-4">
+                  <p className="mb-1 text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Where They Differ</p>
                   <p style={{ color: 'var(--text-muted)' }}>{liveSynthesis.clashPoints}</p>
                 </div>
-                <div className="genos-elevated p-3">
-                  <p className="mb-1 font-bold" style={{ color: 'var(--accent)' }}>Best Bridge</p>
+                <div className="genos-elevated p-4">
+                  <p className="mb-1 text-sm font-bold" style={{ color: 'var(--accent)' }}>Best Bridge</p>
                   <p>{liveSynthesis.bridgeRecommendation}</p>
                 </div>
               </div>

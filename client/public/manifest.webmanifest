@@ -1,0 +1,21 @@
+{
+  "name": "GenOS — Generations Guide (1883–2069)",
+  "short_name": "GenOS",
+  "description": "Free offline-ready guide to all 11 generations from 1883 to 2069 with birth-year lookup, defining events, tech, music, slang, and values.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#3730a3",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

@@ -30,7 +30,12 @@ export default function RadarChart({ primaryScores, comparisonScores, primaryCol
 
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[290px] overflow-visible">
+      <svg
+        viewBox={`0 0 ${size} ${size}`}
+        role="img"
+        aria-label="6-axis generational mindset comparison radar chart"
+        className="w-full max-w-[300px] overflow-visible"
+      >
         {/* Concentric grid rings */}
         {levels.map((lvl) => {
           const pts = LABELS.map((_, i) => getPoint(i, lvl).join(',')).join(' ');

@@ -150,27 +150,31 @@ export default function DnaProfilerPage() {
 
           <div className="flex rounded-xl p-1" style={{ backgroundColor: 'var(--bg-elevated)' }}>
             <button
+              type="button"
               onClick={() => setSubTab('quiz')}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
+              aria-pressed={subTab === 'quiz'}
+              className="flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold"
               style={{
-                backgroundColor: subTab === 'quiz' ? 'var(--accent)' : 'transparent',
-                color: subTab === 'quiz' ? '#fff' : 'var(--text-muted)',
+                backgroundColor: subTab === 'quiz' ? 'var(--btn-bg)' : 'transparent',
+                color: subTab === 'quiz' ? '#fff' : 'var(--text-primary)',
               }}
             >
-              <Dna size={13} /> Quiz
+              <Dna size={14} aria-hidden="true" /> Quiz
             </button>
             <button
+              type="button"
               onClick={() => {
                 setSubTab('analytics');
                 loadAnalytics();
               }}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
+              aria-pressed={subTab === 'analytics'}
+              className="flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold"
               style={{
-                backgroundColor: subTab === 'analytics' ? 'var(--accent)' : 'transparent',
-                color: subTab === 'analytics' ? '#fff' : 'var(--text-muted)',
+                backgroundColor: subTab === 'analytics' ? 'var(--btn-bg)' : 'transparent',
+                color: subTab === 'analytics' ? '#fff' : 'var(--text-primary)',
               }}
             >
-              <BarChart3 size={13} /> Trends ({analytics?.summary?.totalProfiles || 0})
+              <BarChart3 size={14} aria-hidden="true" /> Trends ({analytics?.summary?.totalProfiles || 0})
             </button>
           </div>
         </div>
@@ -180,16 +184,17 @@ export default function DnaProfilerPage() {
         <SpotlightCard className="p-6">
           <div className="grid gap-3 border-b pb-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
             <div>
-              <label className="mb-1 block text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+              <label htmlFor="quiz-birth-year" className="mb-1 block text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
                 Your Birth Year
               </label>
               <input
+                id="quiz-birth-year"
                 type="number"
                 min={1883}
                 max={2069}
                 value={birthYear}
                 onChange={(e) => setBirthYear(e.target.value)}
-                className="w-full rounded-xl border px-3 py-2 font-mono text-sm font-bold outline-none"
+                className="min-h-[44px] w-full rounded-xl border px-3 py-2 text-base font-bold"
                 style={{
                   borderColor: 'var(--border-color)',
                   backgroundColor: 'var(--bg-elevated)',
@@ -198,14 +203,15 @@ export default function DnaProfilerPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+              <label htmlFor="quiz-display-name" className="mb-1 block text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
                 Your Name (Optional)
               </label>
               <input
+                id="quiz-display-name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g. Alex"
-                className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                className="min-h-[44px] w-full rounded-xl border px-3 py-2 text-base"
                 style={{
                   borderColor: 'var(--border-color)',
                   backgroundColor: 'var(--bg-elevated)',
@@ -218,18 +224,21 @@ export default function DnaProfilerPage() {
           {currentQuestion && (
             <div className="mt-6">
               <div className="mb-4 flex items-center justify-between">
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {questions.map((q, i) => (
                     <button
                       key={q.id}
+                      type="button"
                       onClick={() => setStepIdx(i)}
-                      className="h-2 w-8 rounded-full transition-all"
+                      aria-label={`Question ${i + 1} of ${questions.length}`}
+                      aria-current={i === stepIdx ? 'step' : undefined}
+                      className="h-3 w-9 rounded-full transition-colors"
                       style={{
                         backgroundColor:
                           i === stepIdx
-                            ? 'var(--accent)'
-                            : answers[q.id]
                             ? 'var(--accent-secondary)'
+                            : answers[q.id]
+                            ? 'var(--accent)'
                             : 'var(--border-color)',
                       }}
                     />

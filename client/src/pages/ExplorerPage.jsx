@@ -1,56 +1,129 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Search,
-  Paintbrush,
+  ChevronLeft,
+  ChevronRight,
+  Share2,
+  Check,
+  ArrowDown,
   ArrowRight,
-  ArrowLeft,
+  Landmark,
+  Users,
+  Clock,
+  BookOpen,
+  ExternalLink,
+  MessageSquarePlus,
+  Palette,
+  RotateCcw,
   Dna,
   MessagesSquare,
-  ArrowLeftRight,
   ShieldAlert,
+  ArrowLeftRight,
+  Rocket,
+  Music,
   Cpu,
-  Clock,
+  Heart,
   Calendar,
-  Compass,
-  Flag,
-  RotateCcw,
-  FastForward,
+  AlertTriangle,
 } from 'lucide-react';
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
-import ChronoCinema from '../components/ChronoCinema.jsx';
 import EraAvatar from '../components/EraAvatar.jsx';
-import SpotlightCard from '../components/SpotlightCard.jsx';
 
-const EPOCHS = [
-  { id: 'past', label: 'Past · Historical', span: '1883–1964', slugs: ['lost', 'greatest', 'silent', 'boomers'] },
-  { id: 'present', label: 'Present · Living', span: '1965–2024', slugs: ['genx', 'millennials', 'genz', 'alpha'] },
-  { id: 'future', label: 'Future · Projected', span: '2025–2069', slugs: ['beta', 'gamma', 'delta'] },
-];
+const EPOCH_META = {
+  historical: {
+    id: 'historical',
+    label: 'Historical',
+    badgeText: 'Historical Era',
+    icon: Landmark,
+    range: '1883–1964',
+    slugs: ['lost', 'greatest', 'silent', 'boomers'],
+  },
+  living: {
+    id: 'living',
+    label: 'Living Today',
+    badgeText: 'Living Cohort',
+    icon: Users,
+    range: '1965–2024',
+    slugs: ['genx', 'millennials', 'genz', 'alpha'],
+  },
+  speculative: {
+    id: 'speculative',
+    label: 'Future (Speculative)',
+    badgeText: 'Speculative Forecast',
+    icon: Clock,
+    range: '2025–2069',
+    slugs: ['beta', 'gamma', 'delta'],
+  },
+};
 
-function getEpochForGen(gen) {
-  if (!gen) return EPOCHS[1];
-  if (gen.rank <= 4) return EPOCHS[0];
-  if (gen.rank <= 8) return EPOCHS[1];
-  return EPOCHS[2];
+const QUICK_YEARS = [1938, 1958, 1974, 1990, 2004, 2018, 2026, 2045];
+
+function getEpochInfo(gen) {
+  if (!gen) return EPOCH_META.living;
+  if (gen.rank <= 4) return EPOCH_META.historical;
+  if (gen.rank <= 8) return EPOCH_META.living;
+  return EPOCH_META.speculative;
+}
+
+function lookupLocalGeneration(generations, year) {
+  if (!generations?.length || !Number.isInteger(year)) return null;
+  const primary =
+    generations.find((g) => year >= g.startYear && year <= g.endYear) ||
+    generations[0];
+  const currentYear = new Date().getFullYear();
+  const isEdge = Math.abs(year - primary.startYear) <= 2 || Math.abs(year - primary.endYear) <= 2;
+  const div =
+    (year >= 1925 && year <= 1927) ||
+    year === 1980 ||
+    (year >= 1995 && year <= 1996) ||
+    (year >= 2010 && year <= 2012);
+  return {
+    birthYear: year,
+    ageRelation:
+      year <= currentYear
+        ? `Age ${currentYear - year} in ${currentYear}`
+        : `Born ${year - currentYear} years after ${currentYear}`,
+    generation: primary,
+    cuspStatus: isEdge || div ? 'cusper' : 'core',
+    divergenceNote: div
+      ? `Birth year ${year} sits in a contested range where Pew Research and McCrindle boundaries overlap.`
+      : isEdge
+      ? `Birth year ${year} sits within 2 years of a cohort boundary ("cusper").`
+      : `Birth year ${year} sits cleanly inside the ${primary.name} cohort.`,
+  };
 }
 
 export default function ExplorerPage({ onNavigate }) {
-  const { generations, activeEraSlug, shiftEra } = useGenOs();
-  const [birthYearInput, setBirthYearInput] = useState('1996');
-  const [lookupResult, setLookupResult] = useState(null);
-  const [lookupError, setLookupError] = useState('');
-  const [selectedSlug, setSelectedSlug] = useState('genz');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState(null);
-  const timelineRef = useRef(null);
-  const inspectorRef = useRef(null);
+  const { generations, activeEraSlug, shiftEra, colorMode } = useGenOs();
 
-  const runLookup = async (yearVal, scrollToExplorer = false) => {
+  const initialParams = useMemo(() => {
+    if (typeof window === 'undefined') return { year: '1996', era: 'genz' };
+    const sp = new URLSearchParams(window.location.search);
+    const y = Number(sp.get('year'));
+    const validYear = Number.isInteger(y) && y >= 1883 && y <= 2069 ? String(y) : '1996';
+    const era = sp.get('era') || 'genz';
+    return { year: validYear, era };
+  }, []);
+
+  const [birthYearInput, setBirthYearInput] = useState(initialParams.year);
+  const [lookupResult, setLookupResult] = useState(() =>
+    lookupLocalGeneration(generations, Number(initialParams.year))
+  );
+  const [lookupError, setLookupError] = useState('');
+  const [selectedSlug, setSelectedSlug] = useState(initialParams.era);
+  const [epochFilter, setEpochFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [copiedKey, setCopiedKey] = useState('');
+  const [shareMessage, setShareMessage] = useState('');
+
+  const timelineStripRef = useRef(null);
+
+  const runLookup = async (yearVal, scrollToCard = false) => {
     const yr = Number(yearVal);
     setLookupError('');
     if (!Number.isInteger(yr) || yr < 1883 || yr > 2069) {
-      setLookupError('Enter a birth year between 1883 and 2069.');
+      setLookupError('Please enter a whole year between 1883 and 2069.');
       return;
     }
     try {
@@ -58,637 +131,929 @@ export default function ExplorerPage({ onNavigate }) {
       setLookupResult(data);
       if (data.generation?.slug) {
         setSelectedSlug(data.generation.slug);
-        if (scrollToExplorer) {
-          inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setEpochFilter('all');
+        setSearchQuery('');
+        if (scrollToCard) {
+          requestAnimationFrame(() => {
+            document
+              .getElementById(`gen-${data.generation.slug}`)
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
         }
       }
     } catch (err) {
-      setLookupError(err.message);
+      setLookupError(err.message || 'Could not look up that birth year.');
     }
   };
 
   useEffect(() => {
-    if (generations.length > 0 && !lookupResult) runLookup(1996, false);
-  }, [generations.length]);
-
-  const handleSearch = async (q) => {
-    setSearchQuery(q);
-    if (!q.trim()) {
-      setSearchResults(null);
-      return;
-    }
-    try {
-      const res = await apiRequest(`/api/generations/search?q=${encodeURIComponent(q.trim())}`);
-      setSearchResults(res.results);
-      if (res.results?.[0]?.generation?.slug) {
-        setSelectedSlug(res.results[0].generation.slug);
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const targetEra = sp.get('era');
+      if (targetEra) {
+        setTimeout(() => {
+          document.getElementById(`gen-${targetEra}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
       }
+    }
+  }, []);
+
+  const scrollTimelineBy = (dx) => {
+    timelineStripRef.current?.scrollBy({ left: dx, behavior: 'smooth' });
+  };
+
+  const selectTimelineGen = (slug) => {
+    setSelectedSlug(slug);
+    setEpochFilter('all');
+    setSearchQuery('');
+    requestAnimationFrame(() => {
+      document.getElementById(`gen-${slug}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  const handleShare = async ({ key, year, gen }) => {
+    const url = new URL(window.location.href.split('?')[0]);
+    if (year) url.searchParams.set('year', String(year));
+    if (gen?.slug) url.searchParams.set('era', gen.slug);
+
+    const shareUrl = url.toString();
+    const label = year && gen
+      ? `Born in ${year}: ${gen.name} (${gen.startYear}–${gen.endYear}) on GenOS`
+      : gen
+      ? `${gen.name} (${gen.startYear}–${gen.endYear}) — Events, Tech, Music & Values on GenOS`
+      : 'Find your generation (1883–2069) on GenOS';
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'GenOS Generations Guide', text: label, url: shareUrl });
+      } else {
+        await navigator.clipboard.writeText(`${label} — ${shareUrl}`);
+      }
+      setCopiedKey(key);
+      setShareMessage(`Share link copied for ${gen?.shortName || 'GenOS'}`);
+      setTimeout(() => {
+        setCopiedKey('');
+        setShareMessage('');
+      }, 2500);
     } catch {
-      // ignore transient search error
+      // Cancelled share dialog
     }
   };
 
-  const inspectedIdx = generations.findIndex((g) => g.slug === selectedSlug);
-  const inspectedGen =
-    (inspectedIdx >= 0 ? generations[inspectedIdx] : generations[6]) || generations[0];
-  const prevGen = inspectedIdx > 0 ? generations[inspectedIdx - 1] : null;
-  const nextGen =
-    inspectedIdx >= 0 && inspectedIdx < generations.length - 1
-      ? generations[inspectedIdx + 1]
-      : null;
+  const visibleGenerations = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return generations.filter((g) => {
+      const epoch = getEpochInfo(g);
+      if (epochFilter !== 'all' && epoch.id !== epochFilter) return false;
+      if (!q) return true;
+      const hay = [
+        g.name,
+        g.shortName,
+        String(g.startYear),
+        String(g.endYear),
+        g.tagline,
+        g.music || '',
+        g.communicationMedium,
+        ...g.coreValues,
+        ...g.techArtifacts,
+        ...(g.historicalMilestones || []).map((m) => `${m.year} ${m.event}`),
+        ...(g.slangLexicon || []).map((s) => `${s.term} ${s.meaning}`),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [generations, epochFilter, searchQuery]);
 
-  const activeEpoch = getEpochForGen(inspectedGen);
-  const isFuture = activeEpoch.id === 'future';
-  const isPast = activeEpoch.id === 'past';
-
-  const jumpToEra = (slug, scrollTarget = 'inspector') => {
-    setSelectedSlug(slug);
-    setSearchQuery('');
-    setSearchResults(null);
-    const ref = scrollTarget === 'timeline' ? timelineRef : inspectorRef;
-    ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const eraTextColor = (gen) =>
+    colorMode === 'dark' ? gen.darkAccent || '#cbd5e1' : gen.accentColor || gen.badgeColor;
 
   return (
-    <div className="space-y-12 sm:space-y-16">
-      {/* 1. CRYSTAL-CLEAR FIRST SCREEN: Purpose + One Primary Birth-Year Finder + Calm Time Reel */}
-      <section className="grid min-w-0 gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="min-w-0 space-y-6 lg:col-span-5">
-          <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--accent)' }}>
-              GenOS · 1883–2069 Cultural Guide
-            </p>
-            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl leading-[1.15]">
-              Understand Every Generation From 1883 to 2069.
-            </h1>
-            <p className="max-w-[56ch] text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              GenOS is an interactive cultural map across 11 generations. Look up any birth year, trace how history shaped each era, test your personal mindset, or learn how different ages communicate.
-            </p>
-          </div>
+    <div className="space-y-12">
+      {/* Live status announcement for screen readers */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {shareMessage}
+      </div>
 
-          {/* Primary Action Card: Birth-Year Lookup */}
-          <SpotlightCard className="p-5">
-            <label
-              htmlFor="hero-birth-year"
-              className="mb-2 block text-xs font-bold uppercase tracking-wider"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Look Up Any Birth Year (1883–2069)
-            </label>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                runLookup(birthYearInput, false);
-              }}
-              className="flex gap-2"
-            >
-              <input
-                id="hero-birth-year"
-                type="number"
-                min={1883}
-                max={2069}
-                value={birthYearInput}
-                onChange={(e) => setBirthYearInput(e.target.value)}
-                placeholder="e.g. 1996"
-                className="min-h-[44px] w-full rounded-xl border px-3.5 py-2 font-mono text-sm font-bold outline-none"
-                style={{
-                  borderColor: 'var(--border-color)',
-                  backgroundColor: 'var(--bg-elevated)',
-                  color: 'var(--text-primary)',
-                }}
-              />
-              <button
-                type="submit"
-                className="genos-btn-primary min-h-[44px] shrink-0 rounded-xl px-5 py-2 text-sm font-semibold"
-              >
-                Find Era
-              </button>
-            </form>
-
-            {lookupError && <p className="mt-2 text-xs font-medium text-red-400">{lookupError}</p>}
-
-            {lookupResult && (
-              <div
-                className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3.5"
-                style={{ borderColor: 'var(--border-color)' }}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <EraAvatar
-                    slug={lookupResult.generation.slug}
-                    color={lookupResult.generation.badgeColor}
-                    size="sm"
-                  />
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-sm font-bold">
-                      {lookupResult.generation.name} ({lookupResult.generation.startYear}–{lookupResult.generation.endYear})
-                    </p>
-                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {lookupResult.ageRelation} · {lookupResult.cuspStatus === 'cusper' ? 'Boundary / Cusp Year' : 'Core Cohort'}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => jumpToEra(lookupResult.generation.slug)}
-                  className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold hover:underline"
-                  style={{ color: 'var(--accent)' }}
-                >
-                  Read Era Profile <ArrowRight size={13} />
-                </button>
-              </div>
-            )}
-          </SpotlightCard>
-
-          {/* Two Clear Primary Navigation Paths */}
-          <div className="flex flex-wrap gap-3">
-            <button
-              onClick={() => jumpToEra('lost', 'timeline')}
-              className="genos-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
-            >
-              <Compass size={16} />
-              <span>Start Timeline (1883)</span>
-            </button>
-            <button
-              onClick={() => onNavigate('dna')}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold"
-              style={{
-                borderColor: 'var(--border-color)',
-                backgroundColor: 'var(--bg-surface)',
-              }}
-            >
-              <Dna size={16} style={{ color: 'var(--accent)' }} />
-              <span>20s Mindset Quiz</span>
-            </button>
-          </div>
+      {/* 1. HERO PROMISE + "FIND MY GENERATION" BOX */}
+      <section className="space-y-8" aria-labelledby="hero-heading">
+        <div className="max-w-3xl space-y-3">
+          <h1
+            id="hero-heading"
+            className="font-display text-3xl font-bold tracking-tight sm:text-4xl leading-tight"
+          >
+            Every Generation From 1883 to 2069
+          </h1>
+          <p className="text-base sm:text-lg leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            A free, plain-English guide to all 11 generations—enter any birth year to see defining events, tech, music, slang, and core values, built for families, teachers, and curious minds.
+          </p>
         </div>
 
-        <div className="min-w-0 w-full lg:col-span-7">
-          <ChronoCinema onSelectGeneration={(slug) => jumpToEra(slug)} />
-        </div>
-      </section>
-
-      {/* 2. PERSISTENT PAST -> PRESENT -> FUTURE PROGRESSION NAVIGATOR */}
-      <section ref={timelineRef} className="space-y-6">
-        <SpotlightCard className="p-5 sm:p-6">
-          <div className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-end sm:justify-between" style={{ borderColor: 'var(--border-color)' }}>
-            <div className="space-y-1">
-              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-                Timeline Progression · Past → Present → Future
-              </p>
-              <h2 className="font-display text-2xl font-bold">
-                11 Generations Across 186 Years
-              </h2>
-              {inspectedGen && (
-                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                  Currently viewing <strong style={{ color: 'var(--text-primary)' }}>#{inspectedGen.rank} of 11 · {inspectedGen.name}</strong> ({activeEpoch.label})
+        {/* Most Shareable Feature: Find My Generation */}
+        <section
+          aria-labelledby="finder-heading"
+          className="genos-surface p-6 sm:p-8"
+        >
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-4 lg:col-span-5">
+              <div>
+                <h2 id="finder-heading" className="font-display text-xl font-bold sm:text-2xl">
+                  Find My Generation
+                </h2>
+                <p className="mt-1 text-base" style={{ color: 'var(--text-muted)' }}>
+                  Type any birth year between 1883 and 2069.
                 </p>
-              )}
-            </div>
-
-            {/* Quick Jump & Filter Controls */}
-            <div className="flex flex-col gap-2 sm:items-end">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => jumpToEra('lost', 'timeline')}
-                  className="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold"
-                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
-                >
-                  Start 1883
-                </button>
-                <button
-                  onClick={() => jumpToEra('genz', 'timeline')}
-                  className="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold"
-                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
-                >
-                  Present Era
-                </button>
-                <button
-                  onClick={() => jumpToEra('delta', 'timeline')}
-                  className="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold"
-                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
-                >
-                  Jump to 2069
-                </button>
               </div>
 
-              <div className="relative w-full sm:w-64">
-                <Search
-                  size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2"
-                  style={{ color: 'var(--text-muted)' }}
-                />
-                <input
-                  value={searchQuery}
-                  onChange={(e) => handleSearch(e.target.value)}
-                  placeholder="Find era, tech, or event..."
-                  className="min-h-[38px] w-full rounded-xl border py-1.5 pl-9 pr-3 text-xs outline-none"
-                  style={{
-                    borderColor: 'var(--border-color)',
-                    backgroundColor: 'var(--bg-elevated)',
-                    color: 'var(--text-primary)',
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Visual Progress Track (Past -> Present -> Future) */}
-          {inspectedGen && (
-            <div className="mt-5 space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-                  <span>1883 · Past</span>
-                  <span>1965–2024 · Present</span>
-                  <span>2025–2069 · Future</span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runLookup(birthYearInput, false);
+                }}
+                className="flex flex-col gap-3 sm:flex-row"
+              >
+                <div className="flex-1">
+                  <label htmlFor="birth-year-input" className="sr-only">
+                    Birth year between 1883 and 2069
+                  </label>
+                  <input
+                    id="birth-year-input"
+                    type="number"
+                    inputMode="numeric"
+                    min={1883}
+                    max={2069}
+                    value={birthYearInput}
+                    onChange={(e) => setBirthYearInput(e.target.value)}
+                    placeholder="e.g. 1996"
+                    className="min-h-[48px] w-full rounded-xl border px-4 py-2.5 text-base font-bold"
                     style={{
-                      width: `${(inspectedGen.rank / 11) * 100}%`,
-                      backgroundColor: inspectedGen.badgeColor,
+                      borderColor: 'var(--border-color)',
+                      backgroundColor: 'var(--bg-elevated)',
+                      color: 'var(--text-primary)',
                     }}
                   />
                 </div>
-              </div>
+                <button
+                  type="submit"
+                  className="genos-btn-primary min-h-[48px] shrink-0 rounded-xl px-6 py-2.5 text-base font-bold"
+                >
+                  Find Year
+                </button>
+              </form>
 
-              {/* 3 Grouped Epoch Selectors (Easy Jump Without Continuous Scrolling) */}
-              {searchResults ? (
-                <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                  {searchResults.slice(0, 6).map(({ generation: g }) => (
-                    <button
-                      key={g.slug}
-                      onClick={() => jumpToEra(g.slug)}
-                      className="genos-elevated flex min-h-[48px] items-center justify-between gap-2 px-3 py-2 text-left"
-                      style={{
-                        borderColor: inspectedGen.slug === g.slug ? g.badgeColor : 'var(--border-color)',
-                      }}
-                    >
-                      <span className="truncate text-xs font-bold">{g.name}</span>
-                      <span className="font-mono text-xs" style={{ color: g.badgeColor }}>{g.startYear}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="grid gap-3 md:grid-cols-3">
-                  {EPOCHS.map((epoch) => {
-                    const items = generations.filter((g) => epoch.slugs.includes(g.slug));
-                    const containsActive = epoch.id === activeEpoch.id;
+              {lookupError && (
+                <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">
+                  {lookupError}
+                </p>
+              )}
+
+              <div className="space-y-2">
+                <p className="text-sm font-semibold" style={{ color: 'var(--text-muted)' }}>
+                  Try a quick year:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_YEARS.map((yr) => {
+                    const active = Number(birthYearInput) === yr;
                     return (
-                      <div
-                        key={epoch.id}
-                        className={`rounded-2xl p-3.5 ${epoch.id === 'future' ? 'border border-dashed' : 'border'}`}
+                      <button
+                        key={yr}
+                        type="button"
+                        onClick={() => {
+                          setBirthYearInput(String(yr));
+                          runLookup(yr, false);
+                        }}
+                        title={`Look up birth year ${yr}`}
+                        className="min-h-[38px] rounded-lg border px-3 py-1 text-sm font-bold"
                         style={{
-                          borderColor: containsActive ? 'var(--accent)' : 'var(--border-color)',
-                          backgroundColor: 'var(--bg-elevated)',
+                          borderColor: active ? 'var(--accent)' : 'var(--border-color)',
+                          backgroundColor: active ? 'var(--btn-bg)' : 'var(--bg-elevated)',
+                          color: active ? '#ffffff' : 'var(--text-primary)',
                         }}
                       >
-                        <div className="mb-2.5 flex items-center justify-between text-xs">
-                          <span className="font-bold">{epoch.label}</span>
-                          <span className="font-mono" style={{ color: 'var(--text-muted)' }}>{epoch.span}</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {items.map((g) => {
-                            const active = inspectedGen.slug === g.slug;
-                            return (
-                              <button
-                                key={g.slug}
-                                onClick={() => jumpToEra(g.slug)}
-                                className="flex min-h-[40px] flex-col justify-center rounded-xl border px-2.5 py-1.5 text-left transition-colors"
-                                style={{
-                                  borderColor: active ? g.badgeColor : 'var(--border-color)',
-                                  backgroundColor: active ? g.badgeColor : 'var(--bg-surface)',
-                                  color: active ? '#ffffff' : 'var(--text-primary)',
-                                }}
-                              >
-                                <span className="truncate text-xs font-bold">{g.shortName}</span>
-                                <span className="font-mono text-[11px] opacity-85">{g.startYear}–{g.endYear}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                        {yr}
+                      </button>
                     );
                   })}
                 </div>
+              </div>
+            </div>
+
+            {/* Live Lookup Result Card */}
+            <div className="lg:col-span-7" aria-live="polite">
+              {lookupResult && (
+                <div
+                  className={`genos-elevated p-5 sm:p-6 ${
+                    lookupResult.generation.isSpeculative ? 'border-dashed' : ''
+                  }`}
+                  style={{
+                    borderLeft: `6px solid ${lookupResult.generation.badgeColor}`,
+                  }}
+                >
+                  {(() => {
+                    const gen = lookupResult.generation;
+                    const epoch = getEpochInfo(gen);
+                    const EpochIcon = epoch.icon;
+                    return (
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="flex items-start gap-3">
+                            <EraAvatar slug={gen.slug} color={gen.badgeColor} size="md" />
+                            <div className="space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-bold text-white"
+                                  style={{ backgroundColor: gen.badgeColor }}
+                                >
+                                  <EpochIcon size={13} aria-hidden="true" />
+                                  <span>{epoch.badgeText}</span>
+                                </span>
+                                <span className="text-sm font-bold" style={{ color: eraTextColor(gen) }}>
+                                  {gen.startYear}–{gen.endYear}
+                                </span>
+                              </div>
+                              <h3 className="font-display text-2xl font-bold">
+                                {gen.name}
+                              </h3>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleShare({
+                                  key: 'finder',
+                                  year: lookupResult.birthYear,
+                                  gen,
+                                })
+                              }
+                              title={`Share ${gen.name} result`}
+                              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold"
+                              style={{
+                                borderColor: 'var(--border-color)',
+                                backgroundColor: 'var(--bg-surface)',
+                                color: 'var(--text-primary)',
+                              }}
+                            >
+                              {copiedKey === 'finder' ? (
+                                <Check size={15} aria-hidden="true" />
+                              ) : (
+                                <Share2 size={15} aria-hidden="true" />
+                              )}
+                              <span>{copiedKey === 'finder' ? 'Link Copied' : 'Share Result'}</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => selectTimelineGen(gen.slug)}
+                              className="genos-btn-primary inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold"
+                            >
+                              <span>See Full Card</span>
+                              <ArrowDown size={15} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <p className="text-base leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                          {gen.tagline}
+                        </p>
+
+                        <div
+                          className="rounded-xl border p-3.5 text-sm sm:text-base"
+                          style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--bg-surface)',
+                            color: 'var(--text-muted)',
+                          }}
+                        >
+                          <p>
+                            <strong style={{ color: 'var(--text-primary)' }}>
+                              Born {lookupResult.birthYear} ({lookupResult.ageRelation}):
+                            </strong>{' '}
+                            {lookupResult.divergenceNote}
+                          </p>
+                          <p className="mt-1 text-sm">
+                            <strong style={{ color: 'var(--text-primary)' }}>Sources comparison:</strong>{' '}
+                            Pew: {gen.pewRange} · McCrindle: {gen.mccrindleRange}
+                          </p>
+                        </div>
+
+                        {gen.isSpeculative && (
+                          <p
+                            className="flex items-start gap-2 rounded-xl border border-dashed p-3 text-sm font-medium"
+                            style={{
+                              borderColor: eraTextColor(gen),
+                              color: 'var(--text-primary)',
+                              backgroundColor: 'var(--bg-surface)',
+                            }}
+                          >
+                            <AlertTriangle size={17} className="mt-0.5 shrink-0" style={{ color: eraTextColor(gen) }} aria-hidden="true" />
+                            <span>
+                              <strong>Speculative Horizon:</strong>{' '}
+                              {gen.slug === 'beta'
+                                ? 'Generation Beta births began in 2025. Later tech, work, and cultural traits through 2039 are future projections.'
+                                : `${gen.name} (${gen.startYear}–${gen.endYear}) is a speculative forecast, not recorded history.`}
+                            </span>
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
               )}
             </div>
-          )}
-        </SpotlightCard>
+          </div>
+        </section>
+      </section>
 
-        {/* 3. STRUCTURED 6-STAGE GENERATION EXPLORER:
-            Generation -> Era -> Years -> Culture -> Technology -> Key Events
-            with distinct Past / Current / Future visual treatment! */}
-        {inspectedGen && (
-          <div
-            ref={inspectorRef}
-            className="genos-surface overflow-hidden p-6 sm:p-8"
-            style={{
-              borderStyle: isFuture ? 'dashed' : undefined,
-              borderLeftWidth: isPast ? '6px' : undefined,
-              borderLeftColor: isPast ? inspectedGen.badgeColor : undefined,
-              backgroundImage: isFuture
-                ? `linear-gradient(135deg, color-mix(in srgb, ${inspectedGen.badgeColor} 10%, var(--bg-surface)), var(--bg-surface))`
-                : undefined,
-            }}
-          >
-            {/* Stage 1 & 2 & 3: Generation -> Era -> Years */}
-            <div
-              className="flex flex-wrap items-start justify-between gap-4 border-b pb-6"
-              style={{ borderColor: 'var(--border-color)' }}
+      {/* 2. SCROLLABLE & TAPPABLE HORIZONTAL TIMELINE (1883 -> 2069) */}
+      <section aria-labelledby="timeline-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="timeline-heading" className="font-display text-2xl font-bold">
+              Timeline: 1883 to 2069
+            </h2>
+            <p className="text-base" style={{ color: 'var(--text-muted)' }}>
+              Swipe or tap any generation below. Icons and badges distinguish Historical, Living, and Speculative eras—never color alone.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollTimelineBy(-300)}
+              aria-label="Scroll timeline left"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border"
+              style={{
+                borderColor: 'var(--border-color)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+              }}
             >
-              <div className="flex items-start gap-4">
-                <EraAvatar slug={inspectedGen.slug} color={inspectedGen.badgeColor} size="lg" />
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                    <span
-                      className="rounded-md px-2.5 py-0.5 text-white"
-                      style={{ backgroundColor: inspectedGen.badgeColor }}
-                    >
-                      #{inspectedGen.rank} of 11
-                    </span>
-                    <span
-                      className="rounded-md border px-2.5 py-0.5"
-                      style={{
-                        borderColor: isFuture ? inspectedGen.badgeColor : 'var(--border-color)',
-                        color: isFuture ? inspectedGen.badgeColor : 'var(--text-muted)',
-                      }}
-                    >
-                      {activeEpoch.label}
-                    </span>
-                    <span className="font-mono" style={{ color: 'var(--text-muted)' }}>
-                      {inspectedGen.startYear}–{inspectedGen.endYear}
-                    </span>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTimelineBy(300)}
+              aria-label="Scroll timeline right"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border"
+              style={{
+                borderColor: 'var(--border-color)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Era Legend (Shape + Icon + Label, not color alone) */}
+        <div className="flex flex-wrap gap-3 text-sm font-semibold">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1"
+            style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
+          >
+            <Landmark size={15} aria-hidden="true" />
+            <span>Historical (1883–1964) · Solid card</span>
+          </span>
+          <span
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 px-3 py-1"
+            style={{ borderColor: 'var(--accent)', backgroundColor: 'var(--bg-surface)' }}
+          >
+            <Users size={15} aria-hidden="true" />
+            <span>Living Today (1965–2024) · Highlighted</span>
+          </span>
+          <span
+            className="inline-flex items-center gap-1.5 rounded-lg border border-dashed px-3 py-1"
+            style={{ borderColor: 'var(--text-muted)', backgroundColor: 'var(--bg-surface)' }}
+          >
+            <Clock size={15} aria-hidden="true" />
+            <span>Speculative (2025–2069) · Dashed border</span>
+          </span>
+        </div>
+
+        {/* Horizontal Touch-Friendly Scroll Strip */}
+        <div
+          ref={timelineStripRef}
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 pt-1"
+          role="region"
+          aria-label="Horizontal generations timeline"
+        >
+          {generations.map((gen) => {
+            const isSelected = selectedSlug === gen.slug;
+            const epoch = getEpochInfo(gen);
+            const EpochIcon = epoch.icon;
+            return (
+              <button
+                key={gen.slug}
+                type="button"
+                onClick={() => selectTimelineGen(gen.slug)}
+                aria-pressed={isSelected}
+                className={`snap-start min-w-[168px] shrink-0 rounded-2xl p-3.5 text-left transition-colors ${
+                  gen.isSpeculative ? 'border-2 border-dashed' : 'border-2'
+                }`}
+                style={{
+                  borderColor: isSelected ? gen.badgeColor : 'var(--border-color)',
+                  backgroundColor: isSelected ? gen.badgeColor : 'var(--bg-surface)',
+                  color: isSelected ? '#ffffff' : 'var(--text-primary)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                  <span className="inline-flex items-center gap-1">
+                    <EpochIcon size={13} aria-hidden="true" />
+                    <span>{epoch.label}</span>
+                  </span>
+                  <span>#{gen.rank}</span>
+                </div>
+                <p className="mt-1.5 font-display text-base font-bold leading-snug">
+                  {gen.shortName}
+                </p>
+                <p
+                  className="mt-0.5 text-sm font-semibold"
+                  style={{ color: isSelected ? '#ffffff' : eraTextColor(gen) }}
+                >
+                  {gen.startYear}–{gen.endYear}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Lightweight Lazy-Loaded Compressed WebP Visual Overview */}
+        <figure className="genos-surface overflow-hidden p-3 sm:p-4">
+          <img
+            src="./timeline-spectrum.webp"
+            alt="186-year visual spectrum comparing Historical eras (1883 to 1964), Living cohorts (1965 to 2024), and Speculative Future generations (2025 to 2069)"
+            width={1200}
+            height={160}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full rounded-xl object-cover"
+          />
+          <figcaption className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
+            Generational timeline map: 11 cohorts spanning historical industrial eras, living generations, and speculative projections up to 2069.
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* 3. ALL 11 GENERATION CARDS (Consistent Colors, Readable Short Chunks, >=16px) */}
+      <section aria-labelledby="cards-heading" className="space-y-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-1">
+            <h2 id="cards-heading" className="font-display text-2xl font-bold sm:text-3xl">
+              Explore All 11 Generations
+            </h2>
+            <p className="text-base" style={{ color: 'var(--text-muted)' }}>
+              Each card covers years, defining events, technology, music &amp; slang, and core values.
+            </p>
+          </div>
+
+          {/* Search & Epoch Filter */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:w-64">
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
+                style={{ color: 'var(--text-muted)' }}
+              />
+              <label htmlFor="era-search" className="sr-only">
+                Filter generations by year, tech, music, slang, or event
+              </label>
+              <input
+                id="era-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search year, tech, music, slang…"
+                className="min-h-[44px] w-full rounded-xl border py-2 pl-10 pr-3 text-base"
+                style={{
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
+
+            {activeEraSlug !== 'default' && (
+              <button
+                type="button"
+                onClick={() => shiftEra('default')}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold"
+                style={{
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <RotateCcw size={15} aria-hidden="true" />
+                <span>Reset Accent</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Filter Pills */}
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by era category">
+          {[
+            { id: 'all', label: `All 11 (${generations.length})` },
+            { id: 'historical', label: 'Historical (1883–1964)' },
+            { id: 'living', label: 'Living Today (1965–2024)' },
+            { id: 'speculative', label: 'Speculative Future (2025–2069)' },
+          ].map((tab) => {
+            const active = epochFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setEpochFilter(tab.id)}
+                aria-pressed={active}
+                className="min-h-[42px] rounded-xl border px-4 py-1.5 text-sm font-bold"
+                style={{
+                  borderColor: active ? 'var(--btn-bg)' : 'var(--border-color)',
+                  backgroundColor: active ? 'var(--btn-bg)' : 'var(--bg-surface)',
+                  color: active ? '#ffffff' : 'var(--text-primary)',
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Speculative Notice */}
+        {(epochFilter === 'all' || epochFilter === 'speculative') && (
+          <aside
+            aria-label="Important note on speculative predictions up to 2069"
+            className="genos-elevated flex items-start gap-3 border-dashed p-4 text-base"
+            style={{ borderColor: 'var(--border-color)' }}
+          >
+            <AlertTriangle size={20} className="mt-1 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <div>
+              <p className="font-bold" style={{ color: 'var(--text-primary)' }}>
+                Note on Future Predictions (2025–2069)
+              </p>
+              <p className="text-sm sm:text-base" style={{ color: 'var(--text-muted)' }}>
+                Generation Beta births started in 2025. Later Beta decades, Generation Gamma (2040–2054), and Generation Delta (2055–2069) are clearly labeled <strong>Speculative Forecast</strong>—projections based on demographic naming and trend research, not guaranteed history.
+              </p>
+            </div>
+          </aside>
+        )}
+
+        {/* Cards Grid */}
+        {visibleGenerations.length === 0 ? (
+          <div className="genos-surface p-8 text-center space-y-3">
+            <p className="text-base font-semibold">No generations matched “{searchQuery}”.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setEpochFilter('all');
+              }}
+              className="genos-btn-primary rounded-xl px-4 py-2 text-sm font-bold"
+            >
+              Show All 11 Generations
+            </button>
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2">
+            {visibleGenerations.map((gen) => {
+              const epoch = getEpochInfo(gen);
+              const EpochIcon = epoch.icon;
+              const isSelected = selectedSlug === gen.slug;
+              const isAccented = activeEraSlug === gen.slug;
+
+              return (
+                <article
+                  key={gen.slug}
+                  id={`gen-${gen.slug}`}
+                  className={`genos-surface scroll-mt-24 flex flex-col justify-between p-6 sm:p-7 ${
+                    gen.isSpeculative ? 'border-2 border-dashed' : 'border'
+                  }`}
+                  style={{
+                    borderTopWidth: '6px',
+                    borderTopStyle: 'solid',
+                    borderTopColor: gen.badgeColor,
+                    boxShadow: isSelected ? `0 0 0 2px ${gen.badgeColor}` : undefined,
+                  }}
+                >
+                  <div className="space-y-5">
+                    {/* Card Header */}
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <EraAvatar slug={gen.slug} color={gen.badgeColor} size="md" />
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className="inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-bold text-white"
+                              style={{ backgroundColor: gen.badgeColor }}
+                            >
+                              <EpochIcon size={12} aria-hidden="true" />
+                              <span>{epoch.badgeText}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-sm font-bold" style={{ color: eraTextColor(gen) }}>
+                              <Calendar size={14} aria-hidden="true" />
+                              <span>{gen.startYear}–{gen.endYear}</span>
+                            </span>
+                          </div>
+                          <h3 className="font-display text-xl font-bold sm:text-2xl">
+                            {gen.name}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => shiftEra(isAccented ? 'default' : gen.slug)}
+                          aria-pressed={isAccented}
+                          title={isAccented ? `Reset ${gen.shortName} page accent` : `Use ${gen.shortName} color accent`}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold"
+                          style={{
+                            borderColor: isAccented ? gen.badgeColor : 'var(--border-color)',
+                            backgroundColor: isAccented ? gen.badgeColor : 'var(--bg-elevated)',
+                            color: isAccented ? '#ffffff' : 'var(--text-primary)',
+                          }}
+                        >
+                          <Palette size={14} aria-hidden="true" />
+                          <span>{isAccented ? 'Active' : 'Accent'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleShare({ key: gen.slug, gen })}
+                          aria-label={`Share ${gen.name}`}
+                          className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border px-2.5 py-1 text-xs font-bold"
+                          style={{
+                            borderColor: 'var(--border-color)',
+                            backgroundColor: 'var(--bg-elevated)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          {copiedKey === gen.slug ? (
+                            <Check size={14} aria-hidden="true" />
+                          ) : (
+                            <Share2 size={14} aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-base leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                      {gen.tagline}
+                    </p>
+
+                    {/* Structured Short Chunks */}
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="text-sm font-bold uppercase tracking-wide" style={{ color: eraTextColor(gen) }}>
+                          Defining Events
+                        </h4>
+                        <ul className="mt-1.5 space-y-1.5 text-base leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          {(gen.historicalMilestones || []).slice(0, 3).map((m) => (
+                            <li key={m.year} className="flex gap-2.5">
+                              <span className="shrink-0 font-bold" style={{ color: eraTextColor(gen) }}>
+                                {m.year}:
+                              </span>
+                              <span>{m.event}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                          <h4 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide" style={{ color: eraTextColor(gen) }}>
+                            <Cpu size={14} aria-hidden="true" />
+                            <span>Tech</span>
+                          </h4>
+                          <p className="mt-1 text-base leading-snug" style={{ color: 'var(--text-muted)' }}>
+                            {(gen.techArtifacts || []).slice(0, 4).join(' · ')}
+                          </p>
+                        </div>
+
+                        <div>
+                          <h4 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide" style={{ color: eraTextColor(gen) }}>
+                            <Heart size={14} aria-hidden="true" />
+                            <span>Values</span>
+                          </h4>
+                          <p className="mt-1 text-base leading-snug" style={{ color: 'var(--text-muted)' }}>
+                            {(gen.coreValues || []).slice(0, 4).join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="genos-elevated p-3.5 space-y-2">
+                        <h4 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide" style={{ color: eraTextColor(gen) }}>
+                          <Music size={14} aria-hidden="true" />
+                          <span>Music &amp; Slang</span>
+                        </h4>
+                        <p className="text-base leading-snug" style={{ color: 'var(--text-primary)' }}>
+                          <strong>Music:</strong> {gen.music}
+                        </p>
+                        <p className="text-base leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          <strong style={{ color: 'var(--text-primary)' }}>Slang:</strong>{' '}
+                          {(gen.slangLexicon || []).map((s) => `“${s.term}”`).join(' · ')}
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
-                  <h3 className="font-display text-2xl font-bold sm:text-3xl">{inspectedGen.name}</h3>
-                  <p className="max-w-[60ch] text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    {inspectedGen.tagline}
-                  </p>
-                </div>
-              </div>
+                  {/* Card Footer: Boundaries & Accessible Expandable Notes */}
+                  <div className="mt-5 border-t pt-4 space-y-2" style={{ borderColor: 'var(--border-color)' }}>
+                    <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                      <strong style={{ color: 'var(--text-primary)' }}>Ranges:</strong>{' '}
+                      {gen.pewRange} | McCrindle: {gen.mccrindleRange}
+                    </p>
 
-              <button
-                onClick={() => shiftEra(activeEraSlug === inspectedGen.slug ? 'default' : inspectedGen.slug)}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors"
-                style={{
-                  borderColor: inspectedGen.badgeColor,
-                  backgroundColor: activeEraSlug === inspectedGen.slug ? inspectedGen.badgeColor : 'var(--bg-elevated)',
-                  color: activeEraSlug === inspectedGen.slug ? '#ffffff' : 'var(--text-primary)',
-                }}
-              >
-                <Paintbrush size={14} />
-                <span>{activeEraSlug === inspectedGen.slug ? 'Reset Default Theme' : `Apply ${inspectedGen.shortName} Theme`}</span>
-              </button>
-            </div>
-
-            {/* Future Visual Distinction Notice */}
-            {isFuture && (
-              <div
-                className="mt-5 rounded-xl border border-dashed px-4 py-3 text-xs leading-relaxed sm:text-sm"
-                style={{
-                  borderColor: inspectedGen.badgeColor,
-                  backgroundColor: 'var(--bg-elevated)',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                <strong style={{ color: inspectedGen.badgeColor }}>
-                  {inspectedGen.slug === 'beta' ? 'Emerging AI Generation (2025–2039):' : 'Projected Future Horizon:'}
-                </strong>{' '}
-                Unlike recorded historical generations, details for {inspectedGen.name} reflect emerging technological and demographic projections through {inspectedGen.endYear}.
-              </div>
-            )}
-
-            {/* Structured Flow Grid: Years/Boundaries -> Culture -> Technology -> Key Events */}
-            <div className="mt-7 grid gap-6 md:grid-cols-2">
-              {/* Step A: Years & Boundaries */}
-              <div className="genos-elevated p-5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: inspectedGen.badgeColor }}>
-                  <Calendar size={14} /> <span>1. Years & Generational Boundaries</span>
-                </div>
-                <p className="font-display text-lg font-bold">
-                  {inspectedGen.startYear} to {inspectedGen.endYear}
-                </p>
-                <div className="space-y-1.5 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  <p><strong style={{ color: 'var(--text-primary)' }}>Pew Research:</strong> {inspectedGen.pewRange}</p>
-                  <p><strong style={{ color: 'var(--text-primary)' }}>McCrindle:</strong> {inspectedGen.mccrindleRange}</p>
-                  <p className="pt-1 text-xs">{inspectedGen.boundaryNote}</p>
-                </div>
-              </div>
-
-              {/* Step B: Culture & Values */}
-              <div className="genos-elevated p-5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: inspectedGen.badgeColor }}>
-                  <Clock size={14} /> <span>2. Culture, Values & Expressions</span>
-                </div>
-                <p className="max-w-[60ch] text-sm leading-relaxed">
-                  {inspectedGen.eraDescriptor}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {inspectedGen.coreValues?.map((v) => (
-                    <span
-                      key={v}
-                      className="rounded-lg border px-2.5 py-1 text-xs font-medium"
-                      style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
-                    >
-                      {v}
-                    </span>
-                  ))}
-                </div>
-                {inspectedGen.slangLexicon?.[0] && (
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    <strong style={{ color: 'var(--text-primary)' }}>Signature phrase:</strong> “{inspectedGen.slangLexicon[0].term}” — {inspectedGen.slangLexicon[0].meaning}
-                  </p>
-                )}
-              </div>
-
-              {/* Step C: Technology & Mediums */}
-              <div className="genos-elevated p-5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: inspectedGen.badgeColor }}>
-                  <Cpu size={14} /> <span>3. Technology & Communication</span>
-                </div>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  <strong style={{ color: 'var(--text-primary)' }}>Primary channels:</strong> {inspectedGen.communicationMedium}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {inspectedGen.techArtifacts?.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
-                      style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Step D: Key Events */}
-              <div className="genos-elevated p-5 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: inspectedGen.badgeColor }}>
-                  <Flag size={14} /> <span>4. Key Historical & Defining Events</span>
-                </div>
-                <ul className="space-y-2.5 text-sm leading-relaxed">
-                  {inspectedGen.historicalMilestones?.map((m) => (
-                    <li key={m.year} className="flex gap-3">
-                      <span className="shrink-0 font-mono text-xs font-bold pt-0.5" style={{ color: inspectedGen.badgeColor }}>
-                        {m.year}
-                      </span>
-                      <span style={{ color: 'var(--text-muted)' }}>{m.event}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Obvious Step-by-Step Next / Previous Generation Controls */}
-            <div
-              className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-5"
-              style={{ borderColor: 'var(--border-color)' }}
-            >
-              {prevGen ? (
-                <button
-                  onClick={() => jumpToEra(prevGen.slug)}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold sm:text-sm"
-                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
-                >
-                  <ArrowLeft size={15} />
-                  <span>Previous: {prevGen.shortName} ({prevGen.startYear})</span>
-                </button>
-              ) : (
-                <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                  Beginning of timeline (1883)
-                </span>
-              )}
-
-              {nextGen ? (
-                <button
-                  onClick={() => jumpToEra(nextGen.slug)}
-                  className="genos-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm"
-                >
-                  <span>Next: {nextGen.shortName} ({nextGen.startYear})</span>
-                  <ArrowRight size={15} />
-                </button>
-              ) : (
-                <button
-                  onClick={() => onNavigate('future')}
-                  className="genos-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm"
-                >
-                  <span>Simulate 2025–2069 World</span>
-                  <ArrowRight size={15} />
-                </button>
-              )}
-            </div>
+                    <details className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                      <summary
+                        className="cursor-pointer font-bold hover:underline"
+                        style={{ color: eraTextColor(gen) }}
+                      >
+                        Slang meanings &amp; boundary notes
+                      </summary>
+                      <div className="mt-2 space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}>
+                        <p className="text-sm sm:text-base">{gen.boundaryNote}</p>
+                        <ul className="space-y-1 text-sm sm:text-base">
+                          {(gen.slangLexicon || []).map((s) => (
+                            <li key={s.term}>
+                              <strong style={{ color: 'var(--text-primary)' }}>{s.term}:</strong> {s.meaning}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
 
-      {/* 4. INTERACTIVE TOOLS DIRECTORY (Clear Next Activities) */}
-      <section className="space-y-5">
-        <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-            Interactive Tools
-          </p>
-          <h2 className="font-display text-2xl font-bold">Put Generational Insights Into Practice</h2>
+      {/* 4. CITED SOURCES & CONTESTED BOUNDARIES NOTE */}
+      <section
+        aria-labelledby="sources-heading"
+        className="genos-surface p-6 sm:p-8 space-y-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <BookOpen size={20} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <h2 id="sources-heading" className="font-display text-2xl font-bold">
+              Sources &amp; Why Year Boundaries Differ
+            </h2>
+          </div>
+
+          <a
+            href="https://github.com/MeetAj369/GenOS/issues/new?title=Suggest+a+correction+for+GenOS"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-bold hover:underline"
+            style={{
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--bg-elevated)',
+              color: 'var(--accent)',
+            }}
+          >
+            <MessageSquarePlus size={16} aria-hidden="true" />
+            <span>Suggest a correction</span>
+          </a>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <p className="max-w-3xl text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          Researchers often disagree by 1 to 3 years because generational habits shift gradually with major world events and technology. For instance, <strong>Pew Research Center</strong> places Gen Z at <strong>1997–2012</strong>, while <strong>McCrindle</strong> places Gen Z at <strong>1995–2009</strong> and Gen Alpha at <strong>2010–2024</strong>. People born on an edge year are often called “cuspers.”
+        </p>
+
+        <ul className="grid gap-3 sm:grid-cols-3 text-sm sm:text-base">
+          <li className="genos-elevated p-4 space-y-1">
+            <strong style={{ color: 'var(--text-primary)' }}>Pew Research Center</strong>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              Primary benchmark for Greatest, Silent, Boomers (1946–1964), Gen X, Millennials (1981–1996), and Gen Z (1997–2012).
+            </p>
+            <a
+              href="https://www.pewresearch.org/short-reads/2019/01/17/where-millennials-end-and-generation-z-begins/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-sm font-bold hover:underline"
+              style={{ color: 'var(--accent)' }}
+            >
+              <span>Pew methodology</span>
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </li>
+
+          <li className="genos-elevated p-4 space-y-1">
+            <strong style={{ color: 'var(--text-primary)' }}>McCrindle Research</strong>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              Source of the 15-year post-2010 naming convention (Generation Alpha, Beta 2025–2039, Gamma, and Delta).
+            </p>
+            <a
+              href="https://mccrindle.com.au/article/topic/demographics/the-generations-defined/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-sm font-bold hover:underline"
+              style={{ color: 'var(--accent)' }}
+            >
+              <span>McCrindle definitions</span>
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </li>
+
+          <li className="genos-elevated p-4 space-y-1">
+            <strong style={{ color: 'var(--text-primary)' }}>U.S. Census Bureau &amp; Historical Archives</strong>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              Demographic Baby Boom baseline (1946–1964) and early 20th-century cohort context (Lost Generation, 1883–1900).
+            </p>
+            <a
+              href="https://www.census.gov/library/stories/2019/12/by-2030-all-baby-boomers-will-be-age-65-or-older.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-sm font-bold hover:underline"
+              style={{ color: 'var(--accent)' }}
+            >
+              <span>Census reference</span>
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      {/* 5. OPTIONAL INTERACTIVE TOOLS (Progressive Exploration Without Clutter) */}
+      <section aria-labelledby="tools-heading" className="space-y-4">
+        <div>
+          <h2 id="tools-heading" className="font-display text-2xl font-bold">
+            Interactive Tools
+          </h2>
+          <p className="text-base" style={{ color: 'var(--text-muted)' }}>
+            Want to go deeper? Try these no-login exercises offline or online.
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             {
               id: 'dna',
               icon: Dna,
               title: '20-Second Mindset Quiz',
-              desc: 'See whether your everyday habits align with your birth year—or match an earlier or future generation.',
-              cta: 'Start Quiz',
-              color: '#6f67c4',
+              desc: 'See whether your daily habits match your birth cohort or lean toward another era.',
+              cta: 'Take the quiz',
             },
             {
               id: 'council',
               icon: MessagesSquare,
               title: 'Generational Roundtable',
-              desc: 'Ask any life, family, or workplace question and read perspectives across multiple generations side by side.',
-              cta: 'Open Roundtable',
-              color: '#2aa298',
+              desc: 'Compare how different generations view career risk, family, and modern technology.',
+              cta: 'Open roundtable',
+            },
+            {
+              id: 'translator',
+              icon: ArrowLeftRight,
+              title: 'Cross-Era Tone Shift',
+              desc: 'Adapt one message across eras—from a 1940s note to a concise modern text.',
+              cta: 'Try tone shift',
             },
             {
               id: 'stress',
               icon: ShieldAlert,
-              title: 'Message Check & Tone Shift',
-              desc: 'Check if an invitation, announcement, or job note alienates younger or older readers—and adapt its tone.',
-              cta: 'Check a Message',
-              color: '#d93870',
+              title: 'Message Check',
+              desc: 'Spot wording in job posts or announcements that might alienate other age groups.',
+              cta: 'Check a message',
+            },
+            {
+              id: 'future',
+              icon: Rocket,
+              title: 'Future 2069 Simulator',
+              desc: 'Explore speculative scenarios for Beta (2025–2039), Gamma, and Delta cohorts.',
+              cta: 'View speculative lab',
             },
           ].map((tool) => {
             const Icon = tool.icon;
             return (
-              <SpotlightCard key={tool.id} onClick={() => onNavigate(tool.id)} className="p-6 text-left">
-                <div className="flex h-full flex-col justify-between gap-4">
-                  <div className="space-y-3">
-                    <div
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-white"
-                      style={{ backgroundColor: tool.color }}
-                    >
-                      <Icon size={20} />
-                    </div>
-                    <h3 className="font-display text-lg font-bold">{tool.title}</h3>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                      {tool.desc}
-                    </p>
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => onNavigate(tool.id)}
+                className="genos-surface flex flex-col justify-between gap-4 p-5 text-left transition-colors hover:border-[var(--accent)]"
+              >
+                <div className="space-y-2">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white" style={{ backgroundColor: 'var(--btn-bg)' }}>
+                    <Icon size={18} aria-hidden="true" />
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: tool.color }}>
-                    {tool.cta} <ArrowRight size={14} />
-                  </span>
+                  <h3 className="font-display text-lg font-bold">{tool.title}</h3>
+                  <p className="text-base leading-snug" style={{ color: 'var(--text-muted)' }}>
+                    {tool.desc}
+                  </p>
                 </div>
-              </SpotlightCard>
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: 'var(--accent)' }}>
+                  <span>{tool.cta}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </span>
+              </button>
             );
           })}
         </div>
-      </section>
-
-      {/* 5. DELIBERATE ENDING EXPERIENCE: Clear Next Paths */}
-      <section>
-        <SpotlightCard className="p-6 sm:p-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-[54ch] space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
-                Continue Exploring · 1883–2069
-              </p>
-              <h2 className="font-display text-2xl font-bold">
-                Where Would You Like to Go Next?
-              </h2>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                Jump back to the dawn of the timeline in 1883, leap ahead to 2069, inspect another cohort, or translate a message across eras.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2.5">
-              <button
-                onClick={() => jumpToEra('lost')}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold sm:text-sm"
-                style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
-              >
-                <RotateCcw size={14} />
-                <span>Start from 1883</span>
-              </button>
-
-              <button
-                onClick={() => jumpToEra('delta')}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold sm:text-sm"
-                style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
-              >
-                <FastForward size={14} />
-                <span>Jump to 2069</span>
-              </button>
-
-              <button
-                onClick={() => timelineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                className="genos-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm"
-              >
-                <ArrowLeftRight size={14} />
-                <span>Explore Another Generation</span>
-              </button>
-            </div>
-          </div>
-        </SpotlightCard>
       </section>
     </div>
   );

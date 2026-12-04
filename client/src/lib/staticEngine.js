@@ -68,7 +68,7 @@ const INITIAL_DEBATES = [
         generationSlug: 'greatest',
         generationName: 'Greatest Generation',
         rank: 2,
-        badgeColor: '#e87722',
+        badgeColor: '#b84a00',
         years: '1901–1927',
         stance: 'Earn mastery & safety first',
         argument:
@@ -80,7 +80,7 @@ const INITIAL_DEBATES = [
         generationSlug: 'genx',
         generationName: 'Generation X',
         rank: 5,
-        badgeColor: '#2aa298',
+        badgeColor: '#136f67',
         years: '1965–1980',
         stance: 'Trust skills, not logos',
         argument:
@@ -92,7 +92,7 @@ const INITIAL_DEBATES = [
         generationSlug: 'genz',
         generationName: 'Generation Z',
         rank: 7,
-        badgeColor: '#6f67c4',
+        badgeColor: '#544cb0',
         years: '1997–2012',
         stance: 'High-learning startup wins',
         argument:
@@ -104,7 +104,7 @@ const INITIAL_DEBATES = [
         generationSlug: 'beta',
         generationName: 'Generation Beta',
         rank: 9,
-        badgeColor: '#d93870',
+        badgeColor: '#be185d',
         years: '2025–2039',
         stance: 'Orchestrate your own pod',
         argument:
@@ -156,10 +156,10 @@ const INITIAL_STRESS = [
     targetGenerations: ['boomers', 'genx', 'millennials', 'genz'],
     overallHarmonyScore: 42,
     cohortScores: [
-      { generationSlug: 'boomers', name: 'Baby Boomers', color: '#69a737', resonanceScore: 56, sentiment: 'Mixed', frictionFlags: ['"Rockstar ninja" sounds gimmicky for serious roles'], resonanceDrivers: ['Values clear in-person teamwork'], suggestedEdit: 'Use respectful titles and emphasize shared purpose.' },
-      { generationSlug: 'genx', name: 'Generation X', color: '#2aa298', resonanceScore: 37, sentiment: 'Friction Alert', frictionFlags: ['"Family + hustle nonstop" signals weak boundaries'], resonanceDrivers: ['High ownership appeals when balanced with trust'], suggestedEdit: 'Focus on clear expectations and mutual respect.' },
-      { generationSlug: 'millennials', name: 'Millennials (Gen Y)', color: '#3b82c4', resonanceScore: 40, sentiment: 'Friction Alert', frictionFlags: ['Missing purpose and clear pay transparency'], resonanceDrivers: ['Collaborative culture potential'], suggestedEdit: 'Lead with meaningful impact and transparent range.' },
-      { generationSlug: 'genz', name: 'Generation Z', color: '#6f67c4', resonanceScore: 34, sentiment: 'Friction Alert', frictionFlags: ['"Zero excuses" and hidden pay hurt trust instantly'], resonanceDrivers: ['Directness helps when paired with fairness'], suggestedEdit: 'Share transparent pay, flexible balance, and honest expectations.' },
+      { generationSlug: 'boomers', name: 'Baby Boomers', color: '#3b7016', resonanceScore: 56, sentiment: 'Mixed', frictionFlags: ['"Rockstar ninja" sounds gimmicky for serious roles'], resonanceDrivers: ['Values clear in-person teamwork'], suggestedEdit: 'Use respectful titles and emphasize shared purpose.' },
+      { generationSlug: 'genx', name: 'Generation X', color: '#136f67', resonanceScore: 37, sentiment: 'Friction Alert', frictionFlags: ['"Family + hustle nonstop" signals weak boundaries'], resonanceDrivers: ['High ownership appeals when balanced with trust'], suggestedEdit: 'Focus on clear expectations and mutual respect.' },
+      { generationSlug: 'millennials', name: 'Millennials (Gen Y)', color: '#1d5fa3', resonanceScore: 40, sentiment: 'Friction Alert', frictionFlags: ['Missing purpose and clear pay transparency'], resonanceDrivers: ['Collaborative culture potential'], suggestedEdit: 'Lead with meaningful impact and transparent range.' },
+      { generationSlug: 'genz', name: 'Generation Z', color: '#544cb0', resonanceScore: 34, sentiment: 'Friction Alert', frictionFlags: ['"Zero excuses" and hidden pay hurt trust instantly'], resonanceDrivers: ['Directness helps when paired with fairness'], suggestedEdit: 'Share transparent pay, flexible balance, and honest expectations.' },
     ],
     unifiedRewrite: 'Join a supportive, high-trust team with clear goals, transparent pay, healthy work-life balance, and real mentorship across generations.',
   },
@@ -201,17 +201,19 @@ function analyzeBirthYear(year) {
     (year >= 1995 && year <= 1996) ||
     (year >= 2010 && year <= 2012);
 
+  const currentYear = new Date().getFullYear();
+
   return {
     birthYear: year,
-    ageRelation: year <= 2026 ? `Age ${2026 - year} in 2026` : `Born ${year - 2026} years from 2026`,
+    ageRelation: year <= currentYear ? `Age ${currentYear - year} in ${currentYear}` : `Born ${year - currentYear} years after ${currentYear}`,
     generation: primary,
     cuspStatus: isEdge || div ? 'cusper' : 'core',
     cuspNeighbors: Array.from(neighbors),
     divergenceNote: div
-      ? `Birth year ${year} sits directly in a Pew Research vs. McCrindle classification overlap!`
+      ? `Birth year ${year} sits in a contested range where Pew Research and McCrindle boundaries overlap.`
       : isEdge
-      ? `Birth year ${year} falls within 2 years of a generational transition boundary.`
-      : `Birth year ${year} sits squarely inside the ${primary.name} core cohort.`,
+      ? `Birth year ${year} sits within 2 years of a cohort boundary ("cusper").`
+      : `Birth year ${year} sits cleanly inside the ${primary.name} cohort.`,
   };
 }
 
@@ -240,8 +242,10 @@ export async function handleStaticRequest(path, { method = 'GET', body } = {}) {
         g.name,
         g.tagline,
         g.eraDescriptor,
+        g.music || '',
         ...g.coreValues,
         ...g.techArtifacts,
+        ...(g.historicalMilestones || []).map((m) => `${m.year} ${m.event}`),
         ...g.slangLexicon.map((s) => `${s.term} ${s.meaning}`),
       ]
         .join(' ')

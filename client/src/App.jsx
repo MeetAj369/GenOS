@@ -1,5 +1,6 @@
 import React from 'react';
-import Navbar from './components/Navbar.jsx';
+import { ArrowLeft } from 'lucide-react';
+import Navbar, { NAV_TABS } from './components/Navbar.jsx';
 import ChronoRail from './components/ChronoRail.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import GuideModal from './components/GuideModal.jsx';
@@ -22,62 +23,77 @@ export default function App() {
       ? `era-texture-${activeTheme.texture}`
       : '';
 
+  const currentNav = NAV_TABS.find((t) => t.id === activeTab);
+
+  const handleSelectTab = (tabId) => {
+    setActiveTab(tabId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className={`relative min-h-screen w-full max-w-full flex flex-col overflow-x-hidden genos-grid-bg ${textureClass}`}>
-      {/* Ambient Drifting Aurora Mesh Blobs */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div className={`min-h-screen w-full max-w-full flex flex-col overflow-x-clip ${textureClass}`}>
+      <Navbar
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        onOpenAuth={() => setAuthOpen(true)}
+        onOpenGuide={() => setGuideOpen(true)}
+      />
+      <ChronoRail />
+
+      {/* Clear Location & Back Navigation Strip on Secondary Pages */}
+      {activeTab !== 'explorer' && (
         <div
-          className="animate-aurora absolute -left-32 -top-24 h-96 w-96 rounded-full opacity-25 blur-[110px]"
-          style={{ background: 'var(--accent)' }}
-        />
-        <div
-          className="animate-aurora absolute -right-28 top-1/3 h-80 w-80 rounded-full opacity-20 blur-[110px]"
-          style={{ background: 'var(--accent-secondary)', animationDelay: '-7s' }}
-        />
-      </div>
-
-      <div className="relative z-10 flex min-h-screen min-w-0 w-full flex-col">
-        <Navbar
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          onOpenAuth={() => setAuthOpen(true)}
-          onOpenGuide={() => setGuideOpen(true)}
-        />
-        <ChronoRail />
-
-        <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          {loadingBoot ? (
-            <div className="genos-surface flex h-64 items-center justify-center">
-              <p className="font-display text-sm font-semibold animate-pulse" style={{ color: 'var(--text-muted)' }}>
-                Loading 1883–2069 Generations...
-              </p>
-            </div>
-          ) : (
-            <>
-              {activeTab === 'explorer' && <ExplorerPage onNavigate={setActiveTab} />}
-              {activeTab === 'council' && <CouncilPage />}
-              {activeTab === 'translator' && <TranslatorPage />}
-              {activeTab === 'dna' && <DnaProfilerPage />}
-              {activeTab === 'stress' && <StressTestPage />}
-              {activeTab === 'future' && <FutureLabPage />}
-            </>
-          )}
-        </main>
-
-        <footer
-          className="border-t py-5 text-center text-xs backdrop-blur-md"
-          style={{ borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}
+          className="border-b"
+          style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-surface)' }}
         >
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
-            <span>
-              <strong style={{ color: 'var(--text-primary)' }}>GenOS</strong> · 186 Years of Human Generations, Culture & Mindset
-            </span>
-            <span>
-              Cohort spans informed by Pew Research Center & McCrindle (1883–2069).
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+            <button
+              onClick={() => handleSelectTab('explorer')}
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold hover:underline sm:text-sm"
+              style={{ color: 'var(--accent)' }}
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Discover (1883–2069)</span>
+            </button>
+            <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              Section: <strong style={{ color: 'var(--text-primary)' }}>{currentNav?.label}</strong>
             </span>
           </div>
-        </footer>
-      </div>
+        </div>
+      )}
+
+      <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-7 sm:px-6 sm:py-10">
+        {loadingBoot ? (
+          <div className="genos-surface flex h-64 items-center justify-center">
+            <p className="font-display text-sm font-semibold" style={{ color: 'var(--text-muted)' }}>
+              Loading 1883–2069 Generations...
+            </p>
+          </div>
+        ) : (
+          <>
+            {activeTab === 'explorer' && <ExplorerPage onNavigate={handleSelectTab} />}
+            {activeTab === 'council' && <CouncilPage />}
+            {activeTab === 'translator' && <TranslatorPage />}
+            {activeTab === 'dna' && <DnaProfilerPage />}
+            {activeTab === 'stress' && <StressTestPage />}
+            {activeTab === 'future' && <FutureLabPage />}
+          </>
+        )}
+      </main>
+
+      <footer
+        className="border-t py-6 text-xs"
+        style={{ borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}
+      >
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
+          <span>
+            <strong style={{ color: 'var(--text-primary)' }}>GenOS</strong> — Cultural & Generational Guide (1883–2069)
+          </span>
+          <span>
+            Cohort spans informed by Pew Research Center & McCrindle.
+          </span>
+        </div>
+      </footer>
 
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
       <GuideModal isOpen={guideOpen} onClose={() => setGuideOpen(false)} />

@@ -1,16 +1,22 @@
-import React, { useState } from 'react';
-import { X, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Lock } from 'lucide-react';
 import { useGenOs } from '../context/GenOsContext.jsx';
 
 export default function AuthModal({ isOpen, onClose }) {
   const { login, register } = useGenOs();
-  const [mode, setMode] = useState('register');
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [birthYear, setBirthYear] = useState('1998');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setError('');
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -20,10 +26,16 @@ export default function AuthModal({ isOpen, onClose }) {
     setSubmitting(true);
     try {
       if (mode === 'login') {
-        await login(email, password);
+        await login(email.trim(), password);
       } else {
-        await register({ name, email, password, birthYear: Number(birthYear) });
+        await register({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          birthYear: Number(birthYear),
+        });
       }
+      setPassword('');
       onClose();
     } catch (err) {
       setError(err.message);
@@ -37,28 +49,31 @@ export default function AuthModal({ isOpen, onClose }) {
       <div className="genos-surface relative w-full max-w-md p-6 shadow-2xl">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 hover:opacity-80"
+          aria-label="Close sign in dialog"
+          className="absolute right-4 top-4 rounded-lg p-2 hover:opacity-80"
           style={{ color: 'var(--text-muted)' }}
         >
           <X size={18} />
         </button>
 
-        <div className="mb-4 flex items-center gap-2">
-          <Sparkles size={18} style={{ color: 'var(--accent)' }} />
+        <div className="mb-3 flex items-center gap-2">
+          <Lock size={17} style={{ color: 'var(--accent)' }} />
           <h2 className="font-display text-xl font-bold">
-            {mode === 'register' ? 'Save Your Profile' : 'Welcome Back'}
+            {mode === 'login' ? 'Sign In to GenOS' : 'Create Your Account'}
           </h2>
         </div>
 
-        <p className="mb-5 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          You can explore everything freely without signing in—create a quick profile anytime to keep your Mindset Quiz results and favorite discussions saved.
+        <p className="mb-4 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          {mode === 'login'
+            ? 'Sign in with a registered email and password. New here? Switch to Create Account first.'
+            : 'Create an account to keep your Mindset Quiz results, saved discussions, and era preferences.'}
         </p>
 
         <div
           className="mb-4 grid grid-cols-2 rounded-xl p-1"
           style={{ backgroundColor: 'var(--bg-elevated)' }}
         >
-          {['register', 'login'].map((m) => (
+          {['login', 'register'].map((m) => (
             <button
               key={m}
               type="button"
@@ -66,19 +81,19 @@ export default function AuthModal({ isOpen, onClose }) {
                 setMode(m);
                 setError('');
               }}
-              className="rounded-lg py-1.5 text-xs font-semibold capitalize transition-all"
+              className="rounded-lg py-2 text-xs font-semibold transition-all"
               style={{
                 backgroundColor: mode === m ? 'var(--accent)' : 'transparent',
                 color: mode === m ? '#fff' : 'var(--text-muted)',
               }}
             >
-              {m === 'register' ? 'Create Account' : 'Sign In'}
+              {m === 'login' ? 'Sign In' : 'Create Account'}
             </button>
           ))}
         </div>
 
         {error && (
-          <div className="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+          <div className="mb-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-400">
             {error}
           </div>
         )}
@@ -88,14 +103,15 @@ export default function AuthModal({ isOpen, onClose }) {
             <div className="grid grid-cols-3 gap-2">
               <div className="col-span-2">
                 <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                  Name
+                  Full Name
                 </label>
                 <input
                   required
+                  minLength={2}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Mercer"
-                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none focus:ring-2"
+                  className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none"
                   style={{
                     borderColor: 'var(--border-color)',
                     backgroundColor: 'var(--bg-elevated)',
@@ -113,7 +129,7 @@ export default function AuthModal({ isOpen, onClose }) {
                   max={2069}
                   value={birthYear}
                   onChange={(e) => setBirthYear(e.target.value)}
-                  className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+                  className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none"
                   style={{
                     borderColor: 'var(--border-color)',
                     backgroundColor: 'var(--bg-elevated)',
@@ -133,8 +149,8 @@ export default function AuthModal({ isOpen, onClose }) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="alex@example.com"
-              className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+              placeholder="you@example.com"
+              className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none"
               style={{
                 borderColor: 'var(--border-color)',
                 backgroundColor: 'var(--bg-elevated)',
@@ -153,8 +169,8 @@ export default function AuthModal({ isOpen, onClose }) {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Min. 6 characters"
-              className="w-full rounded-xl border px-3 py-2 text-sm outline-none"
+              placeholder="Minimum 6 characters"
+              className="w-full rounded-xl border px-3 py-2.5 text-sm outline-none"
               style={{
                 borderColor: 'var(--border-color)',
                 backgroundColor: 'var(--bg-elevated)',
@@ -168,7 +184,7 @@ export default function AuthModal({ isOpen, onClose }) {
             disabled={submitting}
             className="genos-btn-primary mt-2 w-full rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"
           >
-            {submitting ? 'Please wait...' : mode === 'register' ? 'Save & Continue' : 'Sign In'}
+            {submitting ? 'Verifying...' : mode === 'login' ? 'Sign In' : 'Create Account & Sign In'}
           </button>
         </form>
       </div>

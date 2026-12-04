@@ -132,34 +132,45 @@ export default function FutureLabPage() {
       </SpotlightCard>
 
       {activeScenario && (
-        <SpotlightCard className="p-6" accent={activeMeta.color}>
-          <div className="space-y-4">
-            <div>
-              <h2 className="font-display text-xl font-bold">{activeScenario.title}</h2>
-              <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-                {activeScenario.headline}
-              </p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                { icon: GraduationCap, label: 'Schools & Learning', text: activeScenario.educationOutlook },
-                { icon: Briefcase, label: 'Work & Purpose', text: activeScenario.careerLandscape },
-                { icon: Users, label: 'Community & Friendships', text: activeScenario.socialNorms },
-                { icon: Eye, label: 'Everyday Life', text: activeScenario.dailyInterface },
-              ].map((q) => {
-                const Icon = q.icon;
-                return (
-                  <div key={q.label} className="genos-elevated p-4">
-                    <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase" style={{ color: 'var(--accent)' }}>
-                      <Icon size={13} /> {q.label}
-                    </p>
-                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>{q.text}</p>
-                  </div>
-                );
-              })}
-            </div>
+        <div
+          className="genos-surface p-6 space-y-4"
+          style={{
+            borderStyle: 'dashed',
+            borderColor: activeMeta.color,
+            backgroundImage: `linear-gradient(135deg, color-mix(in srgb, ${activeMeta.color} 9%, var(--bg-surface)), var(--bg-surface))`,
+          }}
+        >
+          <div className="space-y-1.5">
+            <span
+              className="inline-block rounded-md border border-dashed px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase"
+              style={{ borderColor: activeMeta.color, color: activeMeta.color }}
+            >
+              Projected Horizon · {activeMeta.years}
+            </span>
+            <h2 className="font-display text-xl font-bold sm:text-2xl">{activeScenario.title}</h2>
+            <p className="max-w-[64ch] text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              {activeScenario.headline}
+            </p>
           </div>
-        </SpotlightCard>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { icon: GraduationCap, label: 'Schools & Learning', text: activeScenario.educationOutlook },
+              { icon: Briefcase, label: 'Work & Purpose', text: activeScenario.careerLandscape },
+              { icon: Users, label: 'Community & Friendships', text: activeScenario.socialNorms },
+              { icon: Eye, label: 'Everyday Life', text: activeScenario.dailyInterface },
+            ].map((q) => {
+              const Icon = q.icon;
+              return (
+                <div key={q.label} className="genos-elevated p-4">
+                  <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase" style={{ color: 'var(--accent)' }}>
+                    <Icon size={13} /> {q.label}
+                  </p>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>{q.text}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
     </div>
   );

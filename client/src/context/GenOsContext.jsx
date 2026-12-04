@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { apiRequest, getStoredToken, setStoredToken } from '../lib/api.js';
+import { clearStaticSession } from '../lib/staticEngine.js';
 
 const GenOsContext = createContext(null);
 
@@ -7,43 +8,43 @@ const STUDIO_DARK = {
   id: 'default-dark',
   label: 'Studio Midnight',
   mode: 'dark',
-  bgCanvas: '#090d16',
-  bgSurface: '#111827',
-  bgElevated: '#1a2234',
+  bgCanvas: '#0b0f17',
+  bgSurface: '#131a26',
+  bgElevated: '#1b2434',
   textPrimary: '#f8fafc',
-  textMuted: '#94a3b8',
-  accent: '#7c8cff',
-  accentSecondary: '#c084fc',
-  accentSoft: 'rgba(124, 140, 255, 0.15)',
-  border: 'rgba(148, 163, 184, 0.18)',
-  shadow: '0 14px 34px -12px rgba(0, 0, 0, 0.5)',
+  textMuted: '#cbd5e1',
+  accent: '#6f85ff',
+  accentSecondary: '#9f7aea',
+  accentSoft: 'rgba(111, 133, 255, 0.14)',
+  border: 'rgba(148, 163, 184, 0.22)',
+  shadow: '0 8px 24px -10px rgba(0, 0, 0, 0.45)',
   borderStyle: 'solid',
   borderWidth: '1px',
   fontDisplay: "'Space Grotesk', system-ui, sans-serif",
   fontBody: "'Inter', system-ui, sans-serif",
-  radius: '20px',
-  texture: 'neural-glow',
+  radius: '16px',
+  texture: 'none',
 };
 
 const STUDIO_LIGHT = {
   id: 'default-light',
   label: 'Studio Daylight',
   mode: 'light',
-  bgCanvas: '#f4f7fb',
+  bgCanvas: '#f6f8fb',
   bgSurface: '#ffffff',
-  bgElevated: '#eef2f9',
+  bgElevated: '#edf1f7',
   textPrimary: '#0f172a',
   textMuted: '#475569',
-  accent: '#4f46e5',
-  accentSecondary: '#9333ea',
-  accentSoft: 'rgba(79, 70, 229, 0.11)',
-  border: 'rgba(15, 23, 42, 0.1)',
-  shadow: '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+  accent: '#4338ca',
+  accentSecondary: '#6d28d9',
+  accentSoft: 'rgba(67, 56, 202, 0.10)',
+  border: 'rgba(15, 23, 42, 0.12)',
+  shadow: '0 6px 20px -8px rgba(15, 23, 42, 0.08)',
   borderStyle: 'solid',
   borderWidth: '1px',
   fontDisplay: "'Space Grotesk', system-ui, sans-serif",
   fontBody: "'Inter', system-ui, sans-serif",
-  radius: '20px',
+  radius: '16px',
   texture: 'none',
 };
 
@@ -200,6 +201,7 @@ export function GenOsProvider({ children }) {
 
   const logout = () => {
     setStoredToken(null);
+    clearStaticSession();
     setUser(null);
   };
 

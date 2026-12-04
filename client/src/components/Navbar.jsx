@@ -30,9 +30,9 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
 
   return (
     <header
-      className="sticky top-0 z-40 border-b backdrop-blur-xl transition-colors"
+      className="sticky top-0 z-40 border-b backdrop-blur-md transition-colors"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--bg-surface) 84%, transparent)',
+        backgroundColor: 'color-mix(in srgb, var(--bg-surface) 92%, transparent)',
         borderColor: 'var(--border-color)',
       }}
     >
@@ -40,36 +40,30 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
         {/* Brand */}
         <button
           onClick={() => onSelectTab('explorer')}
-          className="group flex items-center gap-2.5 text-left"
+          className="flex min-h-[40px] items-center gap-2.5 text-left"
         >
-          <GenOsLogo size={40} />
+          <GenOsLogo size={36} />
           <div>
             <div className="flex items-center gap-2">
-              <span
-                className="font-display text-xl font-bold tracking-tight"
-                style={{
-                  background: 'linear-gradient(135deg, var(--text-primary), var(--accent))',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
+              <span className="font-display text-lg font-bold tracking-tight sm:text-xl">
                 GenOS
               </span>
               <span
-                className="hidden rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider sm:inline-block"
+                className="hidden rounded-full px-2 py-0.5 text-[11px] font-semibold sm:inline-block"
                 style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
               >
                 1883–2069
               </span>
             </div>
-            <p className="text-[11px] leading-none" style={{ color: 'var(--text-muted)' }}>
-              {activeGeneration ? `Theme: ${activeGeneration.shortName}` : '11 Generations · Culture & Mindset'}
+            <p className="text-xs leading-none" style={{ color: 'var(--text-muted)' }}>
+              {activeGeneration ? `Theme: ${activeGeneration.shortName}` : 'Generations & Culture'}
             </p>
           </div>
         </button>
 
-        {/* Pill Dock Navigation */}
+        {/* Primary Section Tabs */}
         <nav
+          aria-label="Primary sections"
           className="order-3 flex min-w-0 w-full items-center gap-1 overflow-x-auto rounded-2xl border p-1 lg:order-2 lg:w-auto"
           style={{
             borderColor: 'var(--border-color)',
@@ -83,7 +77,8 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px]"
+                aria-current={isActive ? 'page' : undefined}
+                className="flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors sm:text-[13px]"
                 style={{
                   background: isActive
                     ? 'linear-gradient(135deg, var(--accent), var(--accent-secondary))'
@@ -103,7 +98,7 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
           <button
             onClick={toggleColorMode}
             title={colorMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-all hover:scale-[1.03]"
+            className="flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: 'var(--bg-elevated)',
@@ -126,7 +121,7 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
           <button
             onClick={onOpenGuide}
             title="How GenOS works"
-            className="flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-85"
+            className="flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: 'var(--bg-elevated)',
@@ -140,7 +135,7 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
           {user ? (
             <div className="flex items-center gap-1.5">
               <div
-                className="flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium"
+                className="flex min-h-[38px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium"
                 style={{
                   borderColor: 'var(--border-color)',
                   backgroundColor: 'var(--bg-elevated)',
@@ -152,7 +147,8 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
               <button
                 onClick={logout}
                 title="Sign out"
-                className="rounded-xl border p-1.5"
+                aria-label="Sign out"
+                className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border p-1.5"
                 style={{ borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}
               >
                 <LogOut size={14} />
@@ -161,7 +157,7 @@ export default function Navbar({ activeTab, onSelectTab, onOpenAuth, onOpenGuide
           ) : (
             <button
               onClick={onOpenAuth}
-              className="genos-btn-primary flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold"
+              className="genos-btn-primary flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
             >
               <LogIn size={14} />
               <span>Sign In</span>

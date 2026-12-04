@@ -6,8 +6,30 @@ const STORAGE_KEYS = {
   dna: 'genos_static_dna_v1',
   stress: 'genos_static_stress_v1',
   scenarios: 'genos_static_scenarios_v1',
-  user: 'genos_static_user_v1',
+  accounts: 'genos_static_accounts_v1',
+  session: 'genos_static_session_v1',
 };
+
+async function hashCredential(email, password) {
+  const input = `${email.trim().toLowerCase()}::genos-salt-v1::${password}`;
+  if (globalThis.crypto?.subtle) {
+    const bytes = new TextEncoder().encode(input);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `fb-${(h >>> 0).toString(16)}`;
+}
+
+export function clearStaticSession() {
+  localStorage.removeItem(STORAGE_KEYS.session);
+}
 
 const DIMENSIONS = [
   'digitalNative',
@@ -456,21 +478,98 @@ export async function handleStaticRequest(path, { method = 'GET', body } = {}) {
     return { scenario: list.find((s) => s._id === id) };
   }
 
-  if (pathname === '/api/auth/register' || pathname === '/api/auth/login') {
-    const user = {
-      id: 'local-user',
-      name: body.name || body.email?.split('@')[0] || 'Explorer',
-      email: body.email,
-      birthYear: body.birthYear || 1998,
+  if (pathname === '/api/auth/register' && method === 'POST') {
+    const cleanName = String(body?.name || '').trim();
+    const cleanEmail = String(body?.email || '').trim().toLowerCase();
+    const rawPassword = String(body?.password || '');
+    const yr = Number(body?.birthYear) || 1998;
+
+    if (cleanName.length < 2) throw new Error('Name must be at least 2 characters.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error('Please enter a valid email address.');
+    }
+    if (rawPassword.length < 6) {
+      throw new Error('Password must be at least 6 characters.');
+    }
+
+    const accounts = readStore(STORAGE_KEYS.accounts, []);
+    if (accounts.some((a) => a.email === cleanEmail)) {
+      throw new Error('An account with this email already exists. Please sign in instead.');
+    }
+
+    const passwordHash = await hashCredential(cleanEmail, rawPassword);
+    const newAccount = {
+      id: `user-${Date.now()}`,
+      name: cleanName,
+      email: cleanEmail,
+      birthYear: Math.min(2069, Math.max(1883, yr)),
+      preferredEraSlug: 'default',
+      passwordHash,
     };
-    writeStore(STORAGE_KEYS.user, user);
-    return { token: 'static-local-token', user };
+    writeStore(STORAGE_KEYS.accounts, [...accounts, newAccount]);
+
+    const { passwordHash: _ignored, ...safeUser } = newAccount;
+    const token = `genos-${newAccount.id}-${Date.now()}`;
+    writeStore(STORAGE_KEYS.session, { token, userId: newAccount.id });
+    return { token, user: safeUser };
+  }
+
+  if (pathname === '/api/auth/login' && method === 'POST') {
+    const cleanEmail = String(body?.email || '').trim().toLowerCase();
+    const rawPassword = String(body?.password || '');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !rawPassword) {
+      throw new Error('Valid email and password are required.');
+    }
+
+    const accounts = readStore(STORAGE_KEYS.accounts, []);
+    const account = accounts.find((a) => a.email === cleanEmail);
+    if (!account) {
+      throw new Error('Invalid email or password. Create an account first if you are new.');
+    }
+
+    const expectedHash = await hashCredential(cleanEmail, rawPassword);
+    if (account.passwordHash !== expectedHash) {
+      throw new Error('Invalid email or password.');
+    }
+
+    const { passwordHash: _ignored, ...safeUser } = account;
+    const token = `genos-${account.id}-${Date.now()}`;
+    writeStore(STORAGE_KEYS.session, { token, userId: account.id });
+    return { token, user: safeUser };
   }
 
   if (pathname === '/api/auth/me') {
-    const user = readStore(STORAGE_KEYS.user, null);
-    if (!user) throw new Error('Not signed in');
-    return { user };
+    const session = readStore(STORAGE_KEYS.session, null);
+    if (!session?.userId) throw new Error('Not signed in');
+    const accounts = readStore(STORAGE_KEYS.accounts, []);
+    const account = accounts.find((a) => a.id === session.userId);
+    if (!account) {
+      clearStaticSession();
+      throw new Error('Session expired');
+    }
+    const { passwordHash: _ignored, ...safeUser } = account;
+    return { user: safeUser };
+  }
+
+  if (pathname === '/api/auth/preferences' && method === 'PATCH') {
+    const session = readStore(STORAGE_KEYS.session, null);
+    if (!session?.userId) throw new Error('Authentication required');
+    const accounts = readStore(STORAGE_KEYS.accounts, []);
+    const updated = accounts.map((a) =>
+      a.id === session.userId
+        ? {
+            ...a,
+            ...(typeof body?.preferredEraSlug === 'string' ? { preferredEraSlug: body.preferredEraSlug } : {}),
+            ...(body?.birthYear ? { birthYear: Number(body.birthYear) } : {}),
+          }
+        : a
+    );
+    writeStore(STORAGE_KEYS.accounts, updated);
+    const active = updated.find((a) => a.id === session.userId);
+    if (!active) throw new Error('User not found');
+    const { passwordHash: _ignored, ...safeUser } = active;
+    return { user: safeUser };
   }
 
   return {};

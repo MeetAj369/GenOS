@@ -3,17 +3,18 @@ import React from 'react';
 const LABELS = [
   { key: 'digitalNative', label: 'Digital Fluency' },
   { key: 'aiReadiness', label: 'AI Readiness' },
-  { key: 'mediaVelocity', label: 'Media Velocity' },
+  { key: 'mediaVelocity', label: 'Media Speed' },
   { key: 'autonomyDrive', label: 'Autonomy' },
   { key: 'collectivism', label: 'Community' },
   { key: 'institutionalTrust', label: 'Inst. Trust' },
 ];
 
 export default function RadarChart({ primaryScores, comparisonScores, primaryColor = 'var(--accent)', comparisonLabel }) {
-  const size = 280;
-  const cx = size / 2;
-  const cy = size / 2;
-  const radius = 92;
+  const width = 340;
+  const height = 290;
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = 84;
   const levels = [25, 50, 75, 100];
 
   const getPoint = (idx, value) => {
@@ -29,12 +30,12 @@ export default function RadarChart({ primaryScores, comparisonScores, primaryCol
     }).join(' ') + ' Z';
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex w-full max-w-full flex-col items-center">
       <svg
-        viewBox={`0 0 ${size} ${size}`}
+        viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="6-axis generational mindset comparison radar chart"
-        className="w-full max-w-[300px] overflow-visible"
+        className="w-full max-w-[320px] h-auto overflow-hidden"
       >
         {/* Concentric grid rings */}
         {levels.map((lvl) => {
@@ -51,10 +52,10 @@ export default function RadarChart({ primaryScores, comparisonScores, primaryCol
           );
         })}
 
-        {/* Axis lines + Labels */}
+        {/* Axis lines + Contained Labels */}
         {LABELS.map((item, i) => {
           const [ex, ey] = getPoint(i, 100);
-          const [lx, ly] = getPoint(i, 122);
+          const [lx, ly] = getPoint(i, 128);
           return (
             <g key={item.key}>
               <line x1={cx} y1={cy} x2={ex} y2={ey} stroke="var(--border-color)" strokeWidth="1" />
@@ -63,8 +64,8 @@ export default function RadarChart({ primaryScores, comparisonScores, primaryCol
                 y={ly}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill="var(--text-muted)"
-                fontSize="10.5"
+                fill="var(--text-primary)"
+                fontSize="11.5"
                 fontWeight="600"
               >
                 {item.label}
@@ -100,10 +101,10 @@ export default function RadarChart({ primaryScores, comparisonScores, primaryCol
       </svg>
 
       {comparisonLabel && (
-        <div className="mt-1 flex items-center gap-4 text-xs" style={{ color: 'var(--text-muted)' }}>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-sm" style={{ color: 'var(--text-muted)' }}>
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: primaryColor }} />
-            Your DNA
+            Your Mindset
           </span>
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-3 border-t-2 border-dashed" style={{ borderColor: 'var(--text-muted)' }} />

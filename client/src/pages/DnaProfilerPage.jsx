@@ -137,14 +137,14 @@ export default function DnaProfilerPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
             >
-              <Zap size={12} /> 20-Second Check
+              <Zap size={14} aria-hidden="true" /> Quick assessment
             </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold">Generational Mindset Quiz</h1>
-            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-              Does your everyday style match your birth year—or lean decades older or younger?
+            <h1 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">20-Second Quiz</h1>
+            <p className="text-base" style={{ color: 'var(--text-muted)' }}>
+              Does your everyday style match your birth year—or lean older or younger?
             </p>
           </div>
 
@@ -298,7 +298,13 @@ export default function DnaProfilerPage() {
                   <Sparkles size={14} className="animate-spin" /> Building your generational blend...
                 </p>
               )}
-              {error && <p className="mt-3 text-xs text-red-400">{error}</p>}
+              {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
+              <p className="mt-4 text-sm" style={{ color: 'var(--text-muted)' }}>
+                <strong>Privacy:</strong>{' '}
+                {import.meta.env.VITE_API_URL
+                  ? 'Quiz responses are saved to the connected server database for aggregate trends—name is optional.'
+                  : 'Answers stay in your browser local storage—no account needed and nothing leaves your device.'}
+              </p>
             </div>
           )}
         </SpotlightCard>
@@ -325,19 +331,21 @@ export default function DnaProfilerPage() {
                 </p>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
+                  type="button"
                   onClick={() => shiftEra(result.profile.dominantBehavioralSlug)}
-                  className="genos-btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold"
+                  className="genos-btn-primary rounded-xl px-4 py-2 text-sm font-bold"
                 >
-                  Wear This Era Theme
+                  Color by this era
                 </button>
                 <button
+                  type="button"
                   onClick={resetQuiz}
-                  className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold"
-                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
+                  className="inline-flex items-center gap-1 rounded-xl border px-3.5 py-2 text-sm font-bold"
+                  style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)' }}
                 >
-                  <RotateCcw size={13} /> Retake
+                  <RotateCcw size={14} aria-hidden="true" /> Retake
                 </button>
               </div>
             </div>

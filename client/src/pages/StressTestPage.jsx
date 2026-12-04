@@ -156,6 +156,12 @@ export default function StressTestPage() {
             </button>
           </div>
           {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            <strong>Privacy:</strong>{' '}
+            {import.meta.env.VITE_API_URL
+              ? 'Text entered here is sent to the connected server API to analyze tone—do not paste confidential or sensitive information.'
+              : 'Checks run locally inside your browser and save only on this device—nothing you paste leaves your browser.'}
+          </p>
         </form>
       </SpotlightCard>
 

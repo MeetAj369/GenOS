@@ -137,6 +137,12 @@ export default function TranslatorPage() {
             </button>
           </div>
           {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            <strong>Privacy:</strong>{' '}
+            {import.meta.env.VITE_API_URL
+              ? 'Messages are processed by the connected backend server to rewrite tone—avoid entering private secrets.'
+              : 'Runs locally in your browser—your messages stay on your device and are never uploaded.'}
+          </p>
         </form>
       </SpotlightCard>
 

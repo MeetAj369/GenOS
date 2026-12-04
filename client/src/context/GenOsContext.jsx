@@ -1,109 +1,128 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
-import { GENERATIONS_SEED } from '../data/generationsSeed.js';
 import { apiRequest } from '../lib/api.js';
 
 const GenOsContext = createContext(null);
 
-const BASE_FONTS = {
-  fontDisplay: "'Space Grotesk', system-ui, -apple-system, sans-serif",
-  fontBody: "'Inter', system-ui, -apple-system, sans-serif",
-};
-
-const STUDIO_LIGHT = {
-  id: 'default-light',
-  label: 'Light Studio',
-  mode: 'light',
-  bgCanvas: '#f8fafc',
-  bgSurface: '#ffffff',
-  bgElevated: '#f1f5f9',
-  textPrimary: '#0f172a',
-  textMuted: '#334155',
-  accent: '#3730a3',
-  accentSecondary: '#4338ca',
-  btnBg: '#3730a3',
-  accentSoft: 'rgba(55, 48, 163, 0.10)',
-  border: '#cbd5e1',
-  shadow: '0 4px 16px -6px rgba(15, 23, 42, 0.08)',
-  radius: '14px',
-  ...BASE_FONTS,
-};
+const READABLE_BODY_FONT = "'Inter', system-ui, -apple-system, sans-serif";
 
 const STUDIO_DARK = {
   id: 'default-dark',
-  label: 'Dark Studio',
+  label: 'Studio Midnight',
   mode: 'dark',
   bgCanvas: '#0b0f17',
   bgSurface: '#131a26',
   bgElevated: '#1b2434',
   textPrimary: '#f8fafc',
   textMuted: '#cbd5e1',
-  accent: '#93c5fd',
-  accentSecondary: '#4338ca',
-  btnBg: '#4338ca',
-  accentSoft: 'rgba(147, 197, 253, 0.16)',
-  border: 'rgba(148, 163, 184, 0.28)',
+  accent: '#6f85ff',
+  accentSecondary: '#9f7aea',
+  accentSoft: 'rgba(111, 133, 255, 0.14)',
+  border: 'rgba(148, 163, 184, 0.22)',
   shadow: '0 8px 24px -10px rgba(0, 0, 0, 0.45)',
-  radius: '14px',
-  ...BASE_FONTS,
+  borderStyle: 'solid',
+  borderWidth: '1px',
+  fontDisplay: "'Space Grotesk', system-ui, sans-serif",
+  fontBody: READABLE_BODY_FONT,
+  radius: '16px',
+  texture: 'none',
+};
+
+const STUDIO_LIGHT = {
+  id: 'default-light',
+  label: 'Studio Daylight',
+  mode: 'light',
+  bgCanvas: '#f6f8fb',
+  bgSurface: '#ffffff',
+  bgElevated: '#edf1f7',
+  textPrimary: '#0f172a',
+  textMuted: '#475569',
+  accent: '#4338ca',
+  accentSecondary: '#6d28d9',
+  accentSoft: 'rgba(67, 56, 202, 0.10)',
+  border: 'rgba(15, 23, 42, 0.12)',
+  shadow: '0 6px 20px -8px rgba(15, 23, 42, 0.08)',
+  borderStyle: 'solid',
+  borderWidth: '1px',
+  fontDisplay: "'Space Grotesk', system-ui, sans-serif",
+  fontBody: READABLE_BODY_FONT,
+  radius: '16px',
+  texture: 'none',
 };
 
 function resolveTheme(activeGeneration, colorMode) {
-  const baseStudio = colorMode === 'dark' ? STUDIO_DARK : STUDIO_LIGHT;
-  if (!activeGeneration) return baseStudio;
+  const baseStudio = colorMode === 'light' ? STUDIO_LIGHT : STUDIO_DARK;
+  if (!activeGeneration?.uiTheme) return baseStudio;
 
-  const isDark = colorMode === 'dark';
-  const accent = isDark
-    ? activeGeneration.darkAccent || baseStudio.accent
-    : activeGeneration.badgeColor || activeGeneration.accentColor || baseStudio.accent;
+  const era = activeGeneration.uiTheme;
+  // Keep body font strictly readable (Inter) across all eras; only display headings & palette/borders adapt!
+  const highContrastMuted =
+    colorMode === 'dark' ? '#cbd5e1' : '#475569';
+
+  if (era.mode === colorMode) {
+    return {
+      ...era,
+      textMuted: colorMode === 'dark' ? '#cbd5e1' : era.textMuted || highContrastMuted,
+      fontBody: READABLE_BODY_FONT,
+      accentSecondary: activeGeneration.badgeColor || era.accent,
+      borderStyle: era.borderStyle || 'solid',
+      borderWidth: era.borderWidth || '1px',
+      shadow:
+        era.shadow ||
+        (colorMode === 'light'
+          ? '0 10px 28px -10px rgba(15, 23, 42, 0.1)'
+          : '0 14px 34px -12px rgba(0, 0, 0, 0.55)'),
+    };
+  }
 
   return {
     ...baseStudio,
-    id: `${activeGeneration.slug}-${colorMode}`,
-    label: `${activeGeneration.shortName} Accent`,
-    accent,
-    accentSecondary: activeGeneration.badgeColor || baseStudio.btnBg,
-    btnBg: activeGeneration.badgeColor || baseStudio.btnBg,
-    accentSoft: isDark ? `${accent}24` : `${activeGeneration.badgeColor}14`,
+    id: `${era.id}-${colorMode}`,
+    label: `${era.label} (${colorMode === 'light' ? 'Light' : 'Dark'})`,
+    accent: activeGeneration.badgeColor || era.accent,
+    accentSecondary: era.accent || baseStudio.accentSecondary,
+    accentSoft: `${activeGeneration.badgeColor}22`,
+    fontDisplay: era.fontDisplay || baseStudio.fontDisplay,
+    fontBody: READABLE_BODY_FONT,
+    borderStyle: era.borderStyle || 'solid',
+    borderWidth: era.borderWidth || '1px',
+    shadow: era.shadow || baseStudio.shadow,
+    radius: era.radius || baseStudio.radius,
+    texture: era.texture || baseStudio.texture,
   };
 }
 
 export function GenOsProvider({ children }) {
-  // Seed immediately from local data for instant first paint & offline reliability
-  const [generations, setGenerations] = useState(GENERATIONS_SEED);
-  const [activeEraSlug, setActiveEraSlug] = useState(
-    () => localStorage.getItem('genos_era_slug') || 'default'
-  );
-  const [colorMode, setColorMode] = useState(() => {
-    const saved = localStorage.getItem('genos_color_mode');
-    return saved === 'dark' ? 'dark' : 'light';
-  });
+  const [generations, setGenerations] = useState([]);
+  const [activeEraSlug, setActiveEraSlug] = useState(() => localStorage.getItem('genos_era_slug') || 'default');
+  const [colorMode, setColorMode] = useState(() => localStorage.getItem('genos_color_mode') || 'dark');
   const [systemStatus, setSystemStatus] = useState(null);
+  const [loadingBoot, setLoadingBoot] = useState(true);
 
   const refreshSystemStatus = useCallback(async () => {
     try {
       const data = await apiRequest('/api/system/status');
       setSystemStatus(data);
     } catch {
-      // Static / offline mode needs no server round-trip
+      // ignore transient status poll failures
     }
   }, []);
 
   useEffect(() => {
-    let mounted = true;
-    async function syncOptionalApi() {
+    async function boot() {
       try {
-        const genRes = await apiRequest('/api/generations');
-        if (mounted && Array.isArray(genRes?.generations) && genRes.generations.length > 0) {
-          setGenerations(genRes.generations);
-        }
-      } catch {
-        // Keep local dataset cleanly
+        const [genRes, sysRes] = await Promise.all([
+          apiRequest('/api/generations'),
+          apiRequest('/api/system/status'),
+        ]);
+        setGenerations(genRes.generations || []);
+        setSystemStatus(sysRes);
+      } catch (err) {
+        console.error('Boot error:', err);
+      } finally {
+        setLoadingBoot(false);
       }
     }
-    syncOptionalApi();
-    return () => {
-      mounted = false;
-    };
+    boot();
   }, []);
 
   const activeGeneration = useMemo(
@@ -124,14 +143,16 @@ export function GenOsProvider({ children }) {
     root.style.setProperty('--text-primary', activeTheme.textPrimary);
     root.style.setProperty('--text-muted', activeTheme.textMuted);
     root.style.setProperty('--accent', activeTheme.accent);
-    root.style.setProperty('--accent-secondary', activeTheme.accentSecondary);
-    root.style.setProperty('--btn-bg', activeTheme.btnBg || activeTheme.accentSecondary);
+    root.style.setProperty('--accent-secondary', activeTheme.accentSecondary || activeTheme.accent);
     root.style.setProperty('--accent-soft', activeTheme.accentSoft);
     root.style.setProperty('--border-color', activeTheme.border);
     root.style.setProperty('--shadow-card', activeTheme.shadow);
+    root.style.setProperty('--card-border-style', activeTheme.borderStyle || 'solid');
+    root.style.setProperty('--card-border-width', activeTheme.borderWidth || '1px');
     root.style.setProperty('--font-display', activeTheme.fontDisplay);
-    root.style.setProperty('--font-body', activeTheme.fontBody);
+    root.style.setProperty('--font-body', READABLE_BODY_FONT);
     root.style.setProperty('--radius-card', activeTheme.radius);
+    document.body.style.fontFamily = READABLE_BODY_FONT;
     root.setAttribute('data-theme', colorMode);
     root.setAttribute('data-era', activeEraSlug);
     localStorage.setItem('genos_era_slug', activeEraSlug);
@@ -142,9 +163,17 @@ export function GenOsProvider({ children }) {
     setColorMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const shiftEra = useCallback((slug) => {
-    setActiveEraSlug(slug || 'default');
-  }, []);
+  const shiftEra = useCallback(
+    (slug) => {
+      const nextSlug = slug || 'default';
+      setActiveEraSlug(nextSlug);
+      const targetGen = generations.find((g) => g.slug === nextSlug);
+      if (targetGen?.uiTheme?.mode) {
+        setColorMode(targetGen.uiTheme.mode);
+      }
+    },
+    [generations]
+  );
 
   return (
     <GenOsContext.Provider
@@ -158,7 +187,7 @@ export function GenOsProvider({ children }) {
         shiftEra,
         systemStatus,
         refreshSystemStatus,
-        loadingBoot: false,
+        loadingBoot,
       }}
     >
       {children}

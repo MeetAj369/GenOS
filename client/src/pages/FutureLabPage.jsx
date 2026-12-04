@@ -12,7 +12,7 @@ const FUTURE_COHORTS = [
 ];
 
 export default function FutureLabPage() {
-  const { shiftEra, refreshSystemStatus } = useGenOs();
+  const { colorByEra, shiftEra, toggleColorByEra, refreshSystemStatus } = useGenOs();
   const [targetGen, setTargetGen] = useState('beta');
   const [sliders, setSliders] = useState({
     aiAutonomy: 82,
@@ -79,11 +79,17 @@ export default function FutureLabPage() {
           </div>
           <button
             type="button"
-            onClick={() => shiftEra(targetGen)}
+            role="switch"
+            aria-checked={colorByEra}
+            onClick={() => (colorByEra ? toggleColorByEra() : shiftEra(targetGen))}
             className="min-h-[40px] rounded-xl border px-3.5 py-2 text-sm font-bold"
-            style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)' }}
+            style={{
+              borderColor: colorByEra ? activeMeta.color : 'var(--border-color)',
+              backgroundColor: colorByEra ? activeMeta.color : 'var(--bg-elevated)',
+              color: colorByEra ? '#ffffff' : 'var(--text-primary)',
+            }}
           >
-            Preview Era Accent
+            Color by era: {colorByEra ? 'On' : 'Off'}
           </button>
         </div>
 

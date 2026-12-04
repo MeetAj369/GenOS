@@ -167,6 +167,12 @@ export default function CouncilPage() {
             })}
           </div>
           {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            <strong>Privacy:</strong>{' '}
+            {import.meta.env.VITE_API_URL
+              ? 'Questions typed here are processed by the connected AI server to generate era responses—avoid entering sensitive personal details.'
+              : 'Questions run locally in your browser via static era modeling and are saved only to this device—nothing is sent to external servers.'}
+          </p>
         </form>
       </SpotlightCard>
 

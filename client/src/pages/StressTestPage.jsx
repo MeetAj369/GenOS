@@ -14,16 +14,19 @@ export default function StressTestPage() {
   const [inputText, setInputText] = useState(PRESET);
   const [targetSlugs, setTargetSlugs] = useState(['boomers', 'genx', 'millennials', 'genz']);
   const [activeReport, setActiveReport] = useState(null);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setInitialLoading(true);
     apiRequest('/api/stress-tests')
       .then((res) => {
         if (res.reports?.[0]) setActiveReport(res.reports[0]);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setInitialLoading(false));
   }, []);
 
   const toggleTarget = (slug) => {
@@ -37,7 +40,7 @@ export default function StressTestPage() {
   const handleAnalyze = async (e) => {
     e?.preventDefault();
     if (inputText.trim().length < 12) {
-      setError('Enter at least 12 characters.');
+      setError('Enter at least 12 characters to check your message.');
       return;
     }
     setError('');
@@ -79,26 +82,23 @@ export default function StressTestPage() {
               <ShieldAlert size={12} /> Message & Tone Check
             </span>
             <h1 className="mt-1.5 font-display text-2xl font-bold">Check How Your Words Land Across Ages</h1>
-            <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+            <p className="mt-1 text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
               Spot blind spots in invitations, announcements, job posts, or everyday notes before hitting send.
             </p>
           </div>
 
-          <label htmlFor="stress-category" className="sr-only">
-            Message category
-          </label>
           <select
-            id="stress-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="min-h-[42px] rounded-xl border px-3 py-1.5 text-sm font-bold"
+            aria-label="Message category"
+            className="min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-semibold outline-none"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: 'var(--bg-elevated)',
               color: 'var(--text-primary)',
             }}
           >
-            <option value="job_posting">Workplace &amp; Hiring</option>
+            <option value="job_posting">Workplace & Hiring</option>
             <option value="marketing">Event or Brand Invite</option>
             <option value="policy">School or Team Policy</option>
             <option value="general">Everyday / Family Note</option>
@@ -106,16 +106,12 @@ export default function StressTestPage() {
         </div>
 
         <form onSubmit={handleAnalyze} className="mt-4 space-y-3">
-          <label htmlFor="stress-input" className="sr-only">
-            Message text to check across generations
-          </label>
           <textarea
-            id="stress-input"
             rows={3}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Paste an announcement, event invite, job notice, or message..."
-            className="w-full rounded-xl border p-3.5 text-base"
+            className="w-full rounded-xl border p-3.5 text-sm outline-none"
             style={{
               borderColor: 'var(--border-color)',
               backgroundColor: 'var(--bg-elevated)',
@@ -124,20 +120,20 @@ export default function StressTestPage() {
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {generations.map((g) => {
                 const active = targetSlugs.includes(g.slug);
                 return (
                   <button
                     key={g.slug}
                     type="button"
-                    aria-pressed={active}
                     onClick={() => toggleTarget(g.slug)}
-                    className="min-h-[38px] rounded-full border px-3 py-1 text-xs font-bold"
+                    aria-pressed={active}
+                    className="min-h-[34px] rounded-full border px-3 py-1 text-xs font-semibold"
                     style={{
                       borderColor: active ? g.badgeColor : 'var(--border-color)',
                       backgroundColor: active ? g.badgeColor : 'var(--bg-elevated)',
-                      color: active ? '#fff' : 'var(--text-primary)',
+                      color: active ? '#fff' : 'var(--text-muted)',
                     }}
                   >
                     {g.shortName}
@@ -149,30 +145,49 @@ export default function StressTestPage() {
             <button
               type="submit"
               disabled={loading}
-              className="genos-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold"
+              className="genos-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
             >
-              {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Sparkles size={16} aria-hidden="true" />}
+              {loading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
               <span>{loading ? 'Checking...' : 'Check Message'}</span>
             </button>
           </div>
-          {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
-          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-            <strong>Privacy:</strong>{' '}
-            {import.meta.env.VITE_API_URL
-              ? 'Text entered here is sent to the connected server API to analyze tone—do not paste confidential or sensitive information.'
-              : 'Checks run locally inside your browser and save only on this device—nothing you paste leaves your browser.'}
-          </p>
+          {error && (
+            <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-400">
+              {error}
+            </div>
+          )}
         </form>
       </SpotlightCard>
 
-      {activeReport && (
+      {(initialLoading || loading) && (
+        <SpotlightCard className="p-6">
+          <p className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--accent)' }}>
+            <Loader2 size={16} className="animate-spin" /> Evaluating tone patterns across selected generations...
+          </p>
+        </SpotlightCard>
+      )}
+
+      {!initialLoading && !loading && !activeReport && (
+        <SpotlightCard className="p-6">
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            Enter a message above and click <strong>Check Message</strong> to see estimated cohort resonance and suggested rewrites.
+          </p>
+        </SpotlightCard>
+      )}
+
+      {!initialLoading && !loading && activeReport && (
         <section className="space-y-4">
           <SpotlightCard className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>All-Ages Resonance Score</p>
+                <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                  Estimated All-Ages Resonance
+                </p>
                 <p className="font-display text-3xl font-bold" style={{ color: 'var(--accent)' }}>
                   {activeReport.overallHarmonyScore}/100
+                </p>
+                <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Note: Scores are rough estimates based on word patterns and generational tone heuristics—use as a directional guide.
                 </p>
               </div>
               <div className="h-3 w-full max-w-xs overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-elevated)' }}>
@@ -186,23 +201,23 @@ export default function StressTestPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             {activeReport.cohortScores?.map((c) => (
-              <SpotlightCard key={c.generationSlug} className="p-4" accent={c.color}>
+              <SpotlightCard key={c.generationSlug} className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <EraAvatar slug={c.generationSlug} color={c.color} size="sm" />
                     <div>
                       <h3 className="font-display text-sm font-bold">{c.name}</h3>
-                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{c.sentiment}</span>
+                      <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{c.sentiment}</span>
                     </div>
                   </div>
                   <span className="font-mono text-base font-bold" style={{ color: c.color }}>
-                    {c.resonanceScore}%
+                    ~{c.resonanceScore}%
                   </span>
                 </div>
-                <p className="mt-2.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-2.5 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                   <strong style={{ color: 'var(--text-primary)' }}>Watchout:</strong> {c.frictionFlags?.[0]}
                 </p>
-                <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+                <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                   <strong style={{ color: 'var(--accent)' }}>Tip:</strong> {c.suggestedEdit}
                 </p>
               </SpotlightCard>
@@ -214,7 +229,7 @@ export default function StressTestPage() {
               <h3 className="font-display text-sm font-bold">Polished All-Ages Version</h3>
               <button
                 onClick={() => copyRewrite(activeReport.unifiedRewrite)}
-                className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs"
                 style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
               >
                 {copied ? <Check size={12} /> : <Copy size={12} />}

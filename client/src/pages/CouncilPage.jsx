@@ -16,6 +16,7 @@ export default function CouncilPage() {
   const [topic, setTopic] = useState(STARTER_TOPICS[0]);
   const [selectedSlugs, setSelectedSlugs] = useState(['boomers', 'genx', 'millennials', 'genz']);
   const [streaming, setStreaming] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [liveResponses, setLiveResponses] = useState([]);
   const [liveSynthesis, setLiveSynthesis] = useState(null);
   const [error, setError] = useState('');
@@ -31,6 +32,8 @@ export default function CouncilPage() {
       }
     } catch {
       // ignore
+    } finally {
+      setInitialLoading(false);
     }
   };
 
@@ -100,7 +103,7 @@ export default function CouncilPage() {
             </span>
             <h1 className="mt-1.5 font-display text-2xl font-bold">Generational Roundtable</h1>
             <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-              Ask any question about life, family, money, or work—and hear each era’s honest viewpoint.
+              Ask any question and select 2 to 6 generations below to hear each era’s honest viewpoint.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -109,7 +112,7 @@ export default function CouncilPage() {
                 key={t}
                 type="button"
                 onClick={() => setTopic(t)}
-                className="rounded-lg border px-2.5 py-1 text-[11px] font-medium hover:opacity-80"
+                className="min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-medium hover:opacity-80"
                 style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)', color: 'var(--text-muted)' }}
               >
                 {t}
@@ -120,15 +123,11 @@ export default function CouncilPage() {
 
         <form onSubmit={handleRunDebate} className="mt-4 space-y-3">
           <div className="flex flex-col gap-2 sm:flex-row">
-            <label htmlFor="roundtable-topic" className="sr-only">
-              Ask a question for generations to compare
-            </label>
             <input
-              id="roundtable-topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="Ask any question..."
-              className="min-h-[44px] flex-1 rounded-xl border px-4 py-2.5 text-base"
+              className="min-h-[42px] flex-1 rounded-xl border px-4 py-2.5 text-sm outline-none"
               style={{
                 borderColor: 'var(--border-color)',
                 backgroundColor: 'var(--bg-elevated)',
@@ -138,27 +137,27 @@ export default function CouncilPage() {
             <button
               type="submit"
               disabled={streaming}
-              className="genos-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-60"
+              className="genos-btn-primary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
             >
-              {streaming ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-              <span>{streaming ? 'Comparing...' : 'Compare Perspectives'}</span>
+              {streaming ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}
+              <span>{streaming ? 'Listening...' : `Hear Voices (${selectedSlugs.length})`}</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {generations.map((gen) => {
               const active = selectedSlugs.includes(gen.slug);
               return (
                 <button
                   key={gen.slug}
                   type="button"
-                  aria-pressed={active}
                   onClick={() => toggleSlug(gen.slug)}
-                  className="min-h-[38px] rounded-full border px-3 py-1 text-xs font-bold transition-colors"
+                  aria-pressed={active}
+                  className="min-h-[34px] rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
                   style={{
                     borderColor: active ? gen.badgeColor : 'var(--border-color)',
                     backgroundColor: active ? gen.badgeColor : 'var(--bg-elevated)',
-                    color: active ? '#fff' : 'var(--text-primary)',
+                    color: active ? '#fff' : 'var(--text-muted)',
                   }}
                 >
                   {gen.shortName}
@@ -166,59 +165,73 @@ export default function CouncilPage() {
               );
             })}
           </div>
-          {error && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>}
-          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-            <strong>Privacy:</strong>{' '}
-            {import.meta.env.VITE_API_URL
-              ? 'Questions typed here are processed by the connected AI server to generate era responses—avoid entering sensitive personal details.'
-              : 'Questions run locally in your browser via static era modeling and are saved only to this device—nothing is sent to external servers.'}
-          </p>
+          {error && (
+            <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-400">
+              {error}
+            </div>
+          )}
         </form>
       </SpotlightCard>
+
+      {(initialLoading || streaming) && liveResponses.length === 0 && (
+        <SpotlightCard className="p-6">
+          <p className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--accent)' }}>
+            <Loader2 size={16} className="animate-spin" /> Gathering perspectives across eras...
+          </p>
+        </SpotlightCard>
+      )}
+
+      {!initialLoading && !streaming && liveResponses.length === 0 && (
+        <SpotlightCard className="p-6">
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            Select 2 to 6 generations above and click <strong>Hear Voices</strong> to compare perspectives side by side.
+          </p>
+        </SpotlightCard>
+      )}
 
       {liveResponses.length > 0 && (
         <section className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             {liveResponses.map((r) => (
-              <SpotlightCard key={r.generationSlug} className="p-4 sm:p-5" accent={r.badgeColor}>
+              <SpotlightCard key={r.generationSlug} className="p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <EraAvatar slug={r.generationSlug} color={r.badgeColor} size="sm" />
                     <div>
                       <h3 className="font-display text-sm font-bold">{r.generationName}</h3>
-                      <span className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                      <span className="font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
                         {r.years}
                       </span>
                     </div>
                   </div>
                   <span
-                    className="rounded-lg px-2 py-0.5 text-[10px] font-bold text-white"
+                    className="rounded-lg px-2 py-0.5 text-[11px] font-bold text-white"
                     style={{ backgroundColor: r.badgeColor }}
                   >
                     {r.stance}
                   </span>
                 </div>
-                <p className="mt-3 text-base leading-relaxed">{r.argument}</p>
+                <p className="mt-2.5 text-sm leading-relaxed">{r.argument}</p>
               </SpotlightCard>
             ))}
           </div>
 
           {liveSynthesis && (
             <SpotlightCard className="border-2 p-5" style={{ borderColor: 'var(--accent)' }}>
-              <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-bold">
-                <Scale size={18} style={{ color: 'var(--accent)' }} aria-hidden="true" /> Finding Common Ground
+              <h3 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
+                <Scale size={16} style={{ color: 'var(--accent)' }} /> Finding Common Ground
               </h3>
-              <div className="grid gap-3 sm:grid-cols-3 text-base">
-                <div className="genos-elevated p-4">
-                  <p className="mb-1 text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Where All Agree</p>
+              <div className="grid gap-3 sm:grid-cols-3 text-xs leading-relaxed">
+                <div className="genos-elevated p-3.5">
+                  <p className="mb-1 font-bold text-emerald-400">Where All Agree</p>
                   <p style={{ color: 'var(--text-muted)' }}>{liveSynthesis.consensus}</p>
                 </div>
-                <div className="genos-elevated p-4">
-                  <p className="mb-1 text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Where They Differ</p>
+                <div className="genos-elevated p-3.5">
+                  <p className="mb-1 font-bold text-amber-400">Where They Differ</p>
                   <p style={{ color: 'var(--text-muted)' }}>{liveSynthesis.clashPoints}</p>
                 </div>
-                <div className="genos-elevated p-4">
-                  <p className="mb-1 text-sm font-bold" style={{ color: 'var(--accent)' }}>Best Bridge</p>
+                <div className="genos-elevated p-3.5">
+                  <p className="mb-1 font-bold" style={{ color: 'var(--accent)' }}>Best Bridge</p>
                   <p>{liveSynthesis.bridgeRecommendation}</p>
                 </div>
               </div>
@@ -244,13 +257,13 @@ export default function CouncilPage() {
                   className="text-left min-w-0"
                 >
                   <p className="truncate font-display text-sm font-bold hover:underline">{d.topic}</p>
-                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                     {d.participants?.length} generations
                   </p>
                 </button>
                 <button
                   onClick={() => handleUpvote(d._id)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs"
+                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs"
                   style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
                 >
                   <ThumbsUp size={12} /> {d.upvotes || 0}

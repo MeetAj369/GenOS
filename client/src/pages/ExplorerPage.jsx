@@ -27,6 +27,7 @@ import {
 import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
 import EraAvatar from '../components/EraAvatar.jsx';
+import ChronoCinema from '../components/ChronoCinema.jsx';
 
 const EPOCH_META = {
   mostly_historical: {
@@ -103,25 +104,34 @@ export default function ExplorerPage({ onNavigate }) {
   } = useGenOs();
 
   const initialParams = useMemo(() => {
-    if (typeof window === 'undefined') return { year: '1996', era: 'genz' };
+    if (typeof window === 'undefined') return { year: '', era: 'genz' };
     const sp = new URLSearchParams(window.location.search);
-    const y = Number(sp.get('year'));
-    const validYear = Number.isInteger(y) && y >= 1883 && y <= 2069 ? String(y) : '1996';
+    const rawYear = sp.get('year');
+    const y = rawYear ? Number(rawYear) : NaN;
+    const validYear = Number.isInteger(y) && y >= 1883 && y <= 2069 ? String(y) : '';
     const era = sp.get('era') || 'genz';
     return { year: validYear, era };
   }, []);
 
   const [birthYearInput, setBirthYearInput] = useState(initialParams.year);
   const [lookupResult, setLookupResult] = useState(() =>
-    lookupLocalGeneration(generations, Number(initialParams.year))
+    initialParams.year ? lookupLocalGeneration(generations, Number(initialParams.year)) : null
   );
   const [lookupError, setLookupError] = useState('');
+  const [scrubYear, setScrubYear] = useState(() =>
+    initialParams.year ? Number(initialParams.year) : 1998
+  );
   const [epochFilter, setEpochFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
   const [shareMessage, setShareMessage] = useState('');
 
   const timelineStripRef = useRef(null);
+
+  const scrubMatch = useMemo(
+    () => lookupLocalGeneration(generations, scrubYear),
+    [generations, scrubYear]
+  );
 
   const runLookup = async (yearVal, scrollToCard = false) => {
     const yr = Number(yearVal);
@@ -130,6 +140,7 @@ export default function ExplorerPage({ onNavigate }) {
       setLookupError('Please enter a whole year between 1883 and 2069.');
       return;
     }
+    setScrubYear(yr);
     try {
       const data = await apiRequest(`/api/generations/lookup?year=${yr}`);
       setLookupResult(data);
@@ -241,18 +252,55 @@ export default function ExplorerPage({ onNavigate }) {
         {shareMessage}
       </div>
 
-      {/* 1. HERO PROMISE + "FIND MY GENERATION" BOX */}
+      {/* 1. HERO PROMISE + TIME REEL + "FIND MY GENERATION" BOX */}
       <section className="min-w-0 space-y-8" aria-labelledby="hero-heading">
-        <div className="max-w-3xl space-y-3">
-          <h1
-            id="hero-heading"
-            className="font-display text-3xl font-bold tracking-tight sm:text-4xl leading-tight"
-          >
-            Every Generation From 1883 to 2069
-          </h1>
-          <p className="text-base sm:text-lg leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            A free, plain-English guide to all 11 generations—enter any birth year to see defining events, tech, music, slang, and core values, built for families, teachers, and curious minds.
-          </p>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="min-w-0 space-y-4 lg:col-span-5">
+            <span
+              className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider"
+              style={{
+                borderColor: 'var(--border-color)',
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--accent)',
+              }}
+            >
+              1883–2069 · Past, Living &amp; Future Eras
+            </span>
+            <h1
+              id="hero-heading"
+              className="font-display text-3xl font-bold tracking-tight sm:text-4xl leading-tight"
+            >
+              Every Generation From 1883 to 2069
+            </h1>
+            <p className="max-w-xl text-base sm:text-lg leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              A free, plain-English guide to all 11 generations—watch the Time Reel or enter any birth year to explore defining events, tech, music, slang, and core values.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a
+                href="#finder-heading"
+                className="genos-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold"
+              >
+                <Search size={16} aria-hidden="true" />
+                <span>Find My Birth Year</span>
+              </a>
+              <a
+                href="#timeline-heading"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold"
+                style={{
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <Clock size={16} aria-hidden="true" />
+                <span>Jump to 1883–2069 Timeline</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="min-w-0 lg:col-span-7">
+            <ChronoCinema onSelectGeneration={selectTimelineGen} />
+          </div>
         </div>
 
         <section aria-labelledby="finder-heading" className="genos-surface p-5 sm:p-8">
@@ -341,7 +389,46 @@ export default function ExplorerPage({ onNavigate }) {
             </div>
 
             <div className="min-w-0 lg:col-span-7" aria-live="polite">
-              {lookupResult && (
+              {!lookupResult ? (
+                <div
+                  className="genos-elevated flex min-h-[210px] min-w-0 flex-col justify-between gap-4 border border-dashed p-5 sm:p-6"
+                  style={{ borderColor: 'var(--border-color)' }}
+                >
+                  <div className="space-y-2">
+                    <div className="inline-flex items-center gap-2 text-sm font-bold" style={{ color: 'var(--accent)' }}>
+                      <Calendar size={16} aria-hidden="true" />
+                      <span>Enter a birth year to see your generation</span>
+                    </div>
+                    <p className="max-w-xl text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                      Type any year between 1883 and 2069 on the left—or tap a quick year pill—to check which generation it falls into, its exact age span in 2026, Pew &amp; McCrindle boundaries, and major historical context.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { label: 'Explore 1996 (Millennials)', y: '1996' },
+                      { label: 'Explore 2004 (Gen Z)', y: '2004' },
+                      { label: 'Preview 2069 (Gen Delta)', y: '2069' },
+                    ].map((sample) => (
+                      <button
+                        key={sample.y}
+                        type="button"
+                        onClick={() => {
+                          setBirthYearInput(sample.y);
+                          runLookup(sample.y, false);
+                        }}
+                        className="min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-bold"
+                        style={{
+                          borderColor: 'var(--border-color)',
+                          backgroundColor: 'var(--bg-surface)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {sample.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
                 <div
                   className={`genos-elevated min-w-0 p-5 sm:p-6 ${
                     lookupResult.generation.isSpeculative ? 'border-dashed' : ''
@@ -615,6 +702,127 @@ export default function ExplorerPage({ onNavigate }) {
             Generational timeline spectrum from 1883 (Lost Generation) across six living generations (1928–2024) to projected cohorts up to 2069.
           </figcaption>
         </figure>
+
+        {/* Interactive Year-by-Year Scrubber (1883-2069) */}
+        {scrubMatch?.generation && (
+          <div className="genos-surface min-w-0 space-y-4 p-4 sm:p-5" aria-label="Year-by-year generational scrubber">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="rounded-md px-2.5 py-0.5 font-mono text-xs font-bold text-white"
+                    style={{ backgroundColor: scrubMatch.generation.badgeColor }}
+                  >
+                    Year {scrubYear}
+                  </span>
+                  <h3 className="font-display text-lg font-bold">
+                    {scrubMatch.generation.name} ({scrubMatch.generation.startYear}–{scrubMatch.generation.endYear})
+                  </h3>
+                </div>
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  {scrubMatch.ageRelation} · {scrubMatch.divergenceNote}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBirthYearInput(String(scrubYear));
+                    runLookup(String(scrubYear), false);
+                  }}
+                  className="min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-bold"
+                  style={{
+                    borderColor: 'var(--border-color)',
+                    backgroundColor: 'var(--bg-elevated)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  Load {scrubYear} in Finder
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectTimelineGen(scrubMatch.generation.slug)}
+                  className="genos-btn-primary min-h-[38px] rounded-xl px-3.5 py-1.5 text-xs font-bold"
+                >
+                  Open Full Card
+                </button>
+              </div>
+            </div>
+
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setScrubYear((y) => Math.max(1883, y - 1))}
+                disabled={scrubYear <= 1883}
+                aria-label="Previous year"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-bold disabled:opacity-40"
+                style={{
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-elevated)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              <div className="min-w-0 flex-1">
+                <label htmlFor="year-scrubber-range" className="sr-only">
+                  Scrub across birth years from 1883 to 2069
+                </label>
+                <input
+                  id="year-scrubber-range"
+                  type="range"
+                  min={1883}
+                  max={2069}
+                  value={scrubYear}
+                  onChange={(e) => setScrubYear(Number(e.target.value))}
+                  className="w-full cursor-pointer accent-indigo-600"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setScrubYear((y) => Math.min(2069, y + 1))}
+                disabled={scrubYear >= 2069}
+                aria-label="Next year"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-bold disabled:opacity-40"
+                style={{
+                  borderColor: 'var(--border-color)',
+                  backgroundColor: 'var(--bg-elevated)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-3">
+              <div className="genos-elevated min-w-0 p-3">
+                <span className="block text-xs font-bold uppercase tracking-wider" style={{ color: eraTextColor(scrubMatch.generation) }}>
+                  Defining Event
+                </span>
+                <p className="mt-1 break-words font-medium" style={{ color: 'var(--text-primary)' }}>
+                  {scrubMatch.generation.definingEvents?.[0] || scrubMatch.generation.tagline}
+                </p>
+              </div>
+              <div className="genos-elevated min-w-0 p-3">
+                <span className="block text-xs font-bold uppercase tracking-wider" style={{ color: eraTextColor(scrubMatch.generation) }}>
+                  Key Technology
+                </span>
+                <p className="mt-1 break-words font-medium" style={{ color: 'var(--text-primary)' }}>
+                  {scrubMatch.generation.techPillars?.slice(0, 3).join(' · ')}
+                </p>
+              </div>
+              <div className="genos-elevated min-w-0 p-3">
+                <span className="block text-xs font-bold uppercase tracking-wider" style={{ color: eraTextColor(scrubMatch.generation) }}>
+                  Culture &amp; Music
+                </span>
+                <p className="mt-1 break-words font-medium" style={{ color: 'var(--text-primary)' }}>
+                  {scrubMatch.generation.musicVibe}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 3. ALL 11 GENERATION CARDS */}

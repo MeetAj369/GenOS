@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import { GENERATIONS_SEED } from '../data/generationsSeed.js';
 import { apiRequest } from '../lib/api.js';
 
 const GenOsContext = createContext(null);
@@ -92,11 +93,18 @@ function resolveTheme(activeGeneration, colorMode) {
 }
 
 export function GenOsProvider({ children }) {
-  const [generations, setGenerations] = useState([]);
-  const [activeEraSlug, setActiveEraSlug] = useState(() => localStorage.getItem('genos_era_slug') || 'default');
+  const [generations, setGenerations] = useState(GENERATIONS_SEED);
+  const [selectedEraSlug, setSelectedEraSlug] = useState(
+    () => localStorage.getItem('genos_era_slug') || 'genz'
+  );
+  const [colorByEra, setColorByEra] = useState(
+    () => localStorage.getItem('genos_color_by_era') === 'true'
+  );
   const [colorMode, setColorMode] = useState(() => localStorage.getItem('genos_color_mode') || 'dark');
   const [systemStatus, setSystemStatus] = useState(null);
-  const [loadingBoot, setLoadingBoot] = useState(true);
+  const [loadingBoot, setLoadingBoot] = useState(false);
+
+  const activeEraSlug = colorByEra && selectedEraSlug && selectedEraSlug !== 'default' ? selectedEraSlug : 'default';
 
   const refreshSystemStatus = useCallback(async () => {
     try {
@@ -114,7 +122,9 @@ export function GenOsProvider({ children }) {
           apiRequest('/api/generations'),
           apiRequest('/api/system/status'),
         ]);
-        setGenerations(genRes.generations || []);
+        if (Array.isArray(genRes?.generations) && genRes.generations.length > 0) {
+          setGenerations(genRes.generations);
+        }
         setSystemStatus(sysRes);
       } catch (err) {
         console.error('Boot error:', err);
@@ -143,7 +153,14 @@ export function GenOsProvider({ children }) {
     root.style.setProperty('--text-primary', activeTheme.textPrimary);
     root.style.setProperty('--text-muted', activeTheme.textMuted);
     root.style.setProperty('--accent', activeTheme.accent);
+    const btnBg =
+      activeGeneration && activeEraSlug !== 'default'
+        ? activeGeneration.badgeColor || (colorMode === 'dark' ? '#4338ca' : '#3730a3')
+        : colorMode === 'dark'
+        ? '#4338ca'
+        : '#3730a3';
     root.style.setProperty('--accent-secondary', activeTheme.accentSecondary || activeTheme.accent);
+    root.style.setProperty('--btn-bg', btnBg);
     root.style.setProperty('--accent-soft', activeTheme.accentSoft);
     root.style.setProperty('--border-color', activeTheme.border);
     root.style.setProperty('--shadow-card', activeTheme.shadow);
@@ -155,25 +172,33 @@ export function GenOsProvider({ children }) {
     document.body.style.fontFamily = READABLE_BODY_FONT;
     root.setAttribute('data-theme', colorMode);
     root.setAttribute('data-era', activeEraSlug);
-    localStorage.setItem('genos_era_slug', activeEraSlug);
+    localStorage.setItem('genos_era_slug', selectedEraSlug);
+    localStorage.setItem('genos_color_by_era', String(colorByEra));
     localStorage.setItem('genos_color_mode', colorMode);
-  }, [activeEraSlug, colorMode, activeTheme]);
+  }, [activeEraSlug, selectedEraSlug, colorByEra, colorMode, activeTheme, activeGeneration]);
 
   const toggleColorMode = useCallback(() => {
     setColorMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const shiftEra = useCallback(
-    (slug) => {
-      const nextSlug = slug || 'default';
-      setActiveEraSlug(nextSlug);
-      const targetGen = generations.find((g) => g.slug === nextSlug);
-      if (targetGen?.uiTheme?.mode) {
-        setColorMode(targetGen.uiTheme.mode);
-      }
-    },
-    [generations]
-  );
+  const selectEraSlug = useCallback((slug) => {
+    if (slug && slug !== 'default') {
+      setSelectedEraSlug(slug);
+    }
+  }, []);
+
+  const toggleColorByEra = useCallback(() => {
+    setColorByEra((prev) => !prev);
+  }, []);
+
+  const shiftEra = useCallback((slug) => {
+    if (!slug || slug === 'default') {
+      setColorByEra(false);
+      return;
+    }
+    setSelectedEraSlug(slug);
+    setColorByEra(true);
+  }, []);
 
   return (
     <GenOsContext.Provider
@@ -181,6 +206,10 @@ export function GenOsProvider({ children }) {
         generations,
         activeEraSlug,
         activeGeneration,
+        selectedEraSlug,
+        selectEraSlug,
+        colorByEra,
+        toggleColorByEra,
         activeTheme,
         colorMode,
         toggleColorMode,

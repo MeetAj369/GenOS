@@ -1,5 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="16" fill="#3730a3"/>
-  <rect x="6" y="6" width="52" height="52" rx="12" fill="none" stroke="#a5b4fc" stroke-width="2.5"/>
-  <path d="M22 20h20v6H28v5h12v6H28v7h14v6H22V20z" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="favGrad" x1="8%" y1="18%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#d946ef" />
+      <stop offset="50%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="favShadeUp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c1d95" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="favShadeDn" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3b2898" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="#070a13" />
+  <path d="M52 24 L69 32 L38 32 L30 40 Z" fill="url(#favShadeUp)" />
+  <path d="M20 59 L35 59 L46 70 L32 71 Z" fill="url(#favShadeDn)" />
+  <path d="M71 32 L54.5 15.5 Q 50 11 45.5 15.5 L15 46 Q 10.5 50.5 15 55 Q 16.5 57 20 57 H30 L40 47 H29 L50 26 L56 32 Z" fill="url(#favGrad)" />
+  <path d="M55 39 H82 C87.5 39 89.5 45 85 50 L54.5 84.5 Q 50 89 45.5 84.5 L20 59 H35 L50 74 L75 49 H45 Z" fill="url(#favGrad)" />
 </svg>

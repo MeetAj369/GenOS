@@ -71,25 +71,17 @@ export default function Navbar({ activeTab, onSelectTab }) {
           title="GenOS home — Explore generations 1883 to 2069"
           className="flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl text-left"
         >
-          <GenOsLogo size={34} />
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-display text-lg font-bold tracking-tight">GenOS</span>
-              <span
-                className="hidden rounded-full border px-2 py-0.5 text-xs font-bold sm:inline-block"
-                style={{
-                  borderColor: 'var(--border-color)',
-                  backgroundColor: 'var(--bg-elevated)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                1883–2069
-              </span>
-            </div>
-            <p className="hidden text-sm leading-tight sm:block" style={{ color: 'var(--text-muted)' }}>
-              Generations Guide
-            </p>
-          </div>
+          <GenOsLogo height={30} />
+          <span
+            className="hidden rounded-full border px-2 py-0.5 text-xs font-bold xl:inline-block"
+            style={{
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--bg-elevated)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            1883–2069
+          </span>
         </button>
 
         <nav

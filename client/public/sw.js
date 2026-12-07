@@ -1,8 +1,12 @@
-const CACHE_NAME = 'genos-offline-v4';
+const CACHE_NAME = 'genos-offline-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './favicon.svg',
+  './icon-192.png',
+  './logo-dark.webp',
+  './logo-light.webp',
+  './logo-mark.webp',
   './manifest.webmanifest',
   './timeline-spectrum.webp',
 ];

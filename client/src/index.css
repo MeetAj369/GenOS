@@ -81,6 +81,29 @@ h4,
   border: 1px solid var(--border-color);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, box-shadow 200ms ease, transform 180ms ease;
+}
+
+.genos-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    color-mix(in srgb, var(--card-accent, var(--accent)) 12%, transparent),
+    transparent 65%
+  );
+}
+.genos-spotlight:hover::before {
+  opacity: 1;
+}
+
+.genos-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--card-accent, var(--accent));
 }
 
 .genos-elevated {
@@ -127,6 +150,12 @@ h4,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  .genos-spotlight::before {
+    display: none;
+  }
+  .genos-card-interactive:hover {
+    transform: none;
   }
 }
 

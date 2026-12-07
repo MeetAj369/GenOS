@@ -1,7 +1,6 @@
 import express from 'express';
 import { z } from 'zod';
-import { Generation } from '../models/Generation.js';
-import { StressTest } from '../models/StressTest.js';
+import { generationsRepo, stressRepo } from '../db/repository.js';
 import { stressTestCopy } from '../services/aiEngine.js';
 import { optionalAuth } from '../middleware/auth.js';
 
@@ -16,7 +15,7 @@ const StressInputSchema = z.object({
 
 router.get('/', optionalAuth, async (_req, res, next) => {
   try {
-    const reports = await StressTest.find().sort({ createdAt: -1 }).limit(15);
+    const reports = await stressRepo.findRecent(15);
     res.json({ reports });
   } catch (err) {
     next(err);
@@ -31,16 +30,14 @@ router.post('/analyze', optionalAuth, async (req, res, next) => {
     }
 
     const { title, category, inputText, targetGenerations } = parsed.data;
-    const gens = await Generation.find({ slug: { $in: targetGenerations } })
-      .sort({ rank: 1 })
-      .select('-embedding');
+    const gens = await generationsRepo.findAllSorted({ slugs: targetGenerations });
 
     if (gens.length < 2) {
       return res.status(400).json({ error: 'At least 2 valid generations are required.' });
     }
 
     const analysis = await stressTestCopy({ inputText, category, targetGenerations: gens });
-    const saved = await StressTest.create({
+    const saved = await stressRepo.create({
       title: title?.trim() || `${category.replace('_', ' ').toUpperCase()} Audit`,
       category,
       inputText,

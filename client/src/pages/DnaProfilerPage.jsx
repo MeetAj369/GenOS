@@ -59,7 +59,7 @@ const OPTION_ICONS = {
   Compass,
 };
 
-export default function DnaProfilerPage() {
+export default function DnaProfilerPage({ onNavigate }) {
   const { generations, refreshSystemStatus, shiftEra, colorMode } = useGenOs();
   const [subTab, setSubTab] = useState('quiz');
   const [questions, setQuestions] = useState([]);
@@ -157,14 +157,14 @@ export default function DnaProfilerPage() {
 
   return (
     <div className="mx-auto max-w-4xl min-w-0 space-y-6">
-      <SpotlightCard className="p-5 sm:p-6">
+      <SpotlightCard accentColor="#6366f1" className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1.5">
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white"
+              style={{ backgroundColor: '#6366f1' }}
             >
-              <Zap size={14} aria-hidden="true" /> Quick assessment
+              <Zap size={13} aria-hidden="true" /> Quick 5-Step Assessment
             </span>
             <h1 className="font-display text-2xl font-bold sm:text-3xl">20-Second Quiz</h1>
             <p className="text-base" style={{ color: 'var(--text-muted)' }}>
@@ -198,7 +198,7 @@ export default function DnaProfilerPage() {
                 color: subTab === 'analytics' ? '#fff' : 'var(--text-primary)',
               }}
             >
-              <BarChart3 size={15} aria-hidden="true" /> Trends ({analytics?.summary?.totalProfiles || 0})
+              <BarChart3 size={15} aria-hidden="true" /> Saved Results ({analytics?.summary?.totalProfiles || 0})
             </button>
           </div>
         </div>
@@ -277,6 +277,19 @@ export default function DnaProfilerPage() {
                 <span className="text-sm font-bold" style={{ color: 'var(--accent)' }}>
                   Step {stepIdx + 1} of {questions.length}
                 </span>
+              </div>
+              <div
+                className="mb-5 h-1.5 w-full overflow-hidden rounded-full"
+                style={{ backgroundColor: 'var(--bg-elevated)' }}
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${Math.round(((stepIdx + 1) / questions.length) * 100)}%`,
+                    backgroundColor: 'var(--btn-bg)',
+                  }}
+                />
               </div>
 
               <h2 className="font-display text-xl font-bold sm:text-2xl">{currentQuestion.prompt}</h2>
@@ -358,7 +371,7 @@ export default function DnaProfilerPage() {
       )}
 
       {subTab === 'quiz' && result && (
-        <SpotlightCard className="p-5 sm:p-6">
+        <SpotlightCard accentColor={safeAccent(result.profile.dominantBehavioralSlug, '#6366f1')} className="p-5 sm:p-6">
           <div className="space-y-5">
             <div className="flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-start sm:justify-between" style={{ borderColor: 'var(--border-color)' }}>
               <div className="min-w-0 space-y-1">
@@ -404,6 +417,20 @@ export default function DnaProfilerPage() {
                 >
                   <RotateCcw size={14} aria-hidden="true" /> Retake
                 </button>
+                {onNavigate && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('explorer')}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold"
+                    style={{
+                      borderColor: 'var(--border-color)',
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--accent)',
+                    }}
+                  >
+                    <Compass size={14} aria-hidden="true" /> All Eras
+                  </button>
+                )}
               </div>
             </div>
 

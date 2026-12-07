@@ -28,6 +28,7 @@ import { useGenOs } from '../context/GenOsContext.jsx';
 import { apiRequest } from '../lib/api.js';
 import EraAvatar from '../components/EraAvatar.jsx';
 import ChronoCinema from '../components/ChronoCinema.jsx';
+import SpotlightCard from '../components/SpotlightCard.jsx';
 
 const EPOCH_META = {
   mostly_historical: {
@@ -1181,15 +1182,23 @@ export default function ExplorerPage({ onNavigate }) {
         </ul>
       </section>
 
-      {/* 5. INTERACTIVE TOOLS */}
-      <section aria-labelledby="tools-heading" className="min-w-0 space-y-4">
-        <div>
-          <h2 id="tools-heading" className="font-display text-2xl font-bold">
-            Interactive Tools
-          </h2>
-          <p className="text-base" style={{ color: 'var(--text-muted)' }}>
-            Try these free tools offline or online—no account or sign-in required.
-          </p>
+      {/* 5. INTERACTIVE LAB (Balanced 6-card Bento grid) */}
+      <section aria-labelledby="tools-heading" className="min-w-0 space-y-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider"
+              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              Interactive Lab
+            </span>
+            <h2 id="tools-heading" className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+              Explore Beyond the Timeline
+            </h2>
+            <p className="text-base" style={{ color: 'var(--text-muted)' }}>
+              Test your generational mindset, compare viewpoints across eras, adapt messages, or model horizons up to 2069.
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1197,6 +1206,8 @@ export default function ExplorerPage({ onNavigate }) {
             {
               id: 'dna',
               icon: Dna,
+              badge: '5 Quick Steps',
+              accent: '#6366f1',
               title: '20-Second Quiz',
               desc: 'See whether your daily habits match your birth cohort or lean toward another era.',
               cta: 'Open 20-Second Quiz',
@@ -1204,6 +1215,8 @@ export default function ExplorerPage({ onNavigate }) {
             {
               id: 'council',
               icon: MessagesSquare,
+              badge: 'Multi-Era View',
+              accent: '#136f67',
               title: 'Roundtable',
               desc: 'Compare how different generations view career risk, family, and modern technology.',
               cta: 'Open Roundtable',
@@ -1211,13 +1224,17 @@ export default function ExplorerPage({ onNavigate }) {
             {
               id: 'translator',
               icon: ArrowLeftRight,
+              badge: '11 Era Voices',
+              accent: '#b84a00',
               title: 'Tone Shift',
-              desc: 'Adapt one message across eras—from a 1940s note to a concise modern text.',
+              desc: 'Adapt one message across eras—from a 1940s letter to a crisp Gen Z note.',
               cta: 'Open Tone Shift',
             },
             {
               id: 'stress',
               icon: ShieldAlert,
+              badge: 'Audience Fit',
+              accent: '#1d5fa3',
               title: 'Message Check',
               desc: 'Spot wording in job posts or announcements that might alienate other age groups.',
               cta: 'Open Message Check',
@@ -1225,33 +1242,68 @@ export default function ExplorerPage({ onNavigate }) {
             {
               id: 'future',
               icon: Rocket,
+              badge: '2025–2069',
+              accent: '#be185d',
               title: 'Future 2069',
               desc: 'Explore speculative scenarios for Beta (2025–2039), Gamma, and Delta cohorts.',
               cta: 'Open Future 2069',
             },
+            {
+              id: 'restart',
+              icon: Landmark,
+              badge: '1883 → 2069',
+              accent: '#7e22ce',
+              title: 'Restart Historical Tour',
+              desc: 'Jump cleanly back to 1883 Lost Generation and travel step-by-step across all 11 eras.',
+              cta: 'Start from 1883',
+            },
           ].map((tool) => {
             const Icon = tool.icon;
             return (
-              <button
+              <SpotlightCard
                 key={tool.id}
-                type="button"
-                onClick={() => onNavigate(tool.id)}
-                className="genos-surface flex min-w-0 w-full flex-col justify-between gap-4 p-5 text-left transition-colors hover:border-[var(--accent)]"
+                accentColor={tool.accent}
+                onClick={() =>
+                  tool.id === 'restart'
+                    ? selectTimelineGen('lost')
+                    : onNavigate(tool.id)
+                }
+                className="p-5"
               >
-                <div className="min-w-0 space-y-2">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white" style={{ backgroundColor: 'var(--btn-bg)' }}>
-                    <Icon size={18} aria-hidden="true" />
+                <div className="flex h-full min-w-0 flex-col justify-between gap-4">
+                  <div className="min-w-0 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm"
+                        style={{ backgroundColor: tool.accent }}
+                      >
+                        <Icon size={18} aria-hidden="true" />
+                      </div>
+                      <span
+                        className="rounded-full border px-2.5 py-0.5 text-xs font-bold"
+                        style={{
+                          borderColor: 'var(--border-color)',
+                          backgroundColor: 'var(--bg-elevated)',
+                          color: 'var(--text-muted)',
+                        }}
+                      >
+                        {tool.badge}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-lg font-bold break-words">{tool.title}</h3>
+                    <p className="text-sm sm:text-base leading-snug break-words" style={{ color: 'var(--text-muted)' }}>
+                      {tool.desc}
+                    </p>
                   </div>
-                  <h3 className="font-display text-lg font-bold break-words">{tool.title}</h3>
-                  <p className="text-base leading-snug break-words" style={{ color: 'var(--text-muted)' }}>
-                    {tool.desc}
-                  </p>
+                  <span
+                    className="inline-flex items-center gap-1.5 text-sm font-bold"
+                    style={{ color: colorMode === 'dark' ? 'var(--accent)' : tool.accent }}
+                  >
+                    <span>{tool.cta}</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold" style={{ color: 'var(--accent)' }}>
-                  <span>{tool.cta}</span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </span>
-              </button>
+              </SpotlightCard>
             );
           })}
         </div>

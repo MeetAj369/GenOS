@@ -62,19 +62,19 @@ export default function TranslatorPage() {
 
   return (
     <div className="mx-auto max-w-5xl min-w-0 space-y-6">
-      <SpotlightCard className="p-5 sm:p-6">
+      <SpotlightCard accentColor="#b84a00" className="p-5 sm:p-6">
         <div className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-1.5">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold"
-                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white"
+                style={{ backgroundColor: '#b84a00' }}
               >
-                <ArrowLeftRight size={14} aria-hidden="true" /> Cross-Era Tone Shift
+                <ArrowLeftRight size={13} aria-hidden="true" /> Cross-Era Tone Shift
               </span>
               <h1 className="font-display text-2xl font-bold sm:text-3xl">Tone Shift</h1>
               <p className="text-base" style={{ color: 'var(--text-muted)' }}>
-                Adapt one message into a 1940s letter, a concise Gen X email, or a quick Gen Z text.
+                Adapt any invitation, message, or note across 1 to 6 selected generations—from formal 1940s prose to concise Gen Z messaging.
               </p>
             </div>
 
@@ -115,41 +115,67 @@ export default function TranslatorPage() {
               }}
             />
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap gap-2">
-                {generations.map((gen) => {
-                  const active = targetSlugs.includes(gen.slug);
-                  return (
-                    <button
-                      key={gen.slug}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleTarget(gen.slug)}
-                      className="min-h-[38px] rounded-full border px-3 py-1 text-sm font-bold"
-                      style={{
-                        borderColor: active ? gen.badgeColor : 'var(--border-color)',
-                        backgroundColor: active ? gen.badgeColor : 'var(--bg-elevated)',
-                        color: active ? '#fff' : 'var(--text-primary)',
-                      }}
-                    >
-                      {gen.shortName}
-                    </button>
-                  );
-                })}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  Target generations (multi-select · Selected: {targetSlugs.length}/6)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setTargetSlugs(['greatest', 'boomers', 'genz', 'beta'])}
+                    className="rounded-lg border px-2.5 py-1 text-xs font-semibold hover:border-[var(--accent)]"
+                    style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
+                  >
+                    Historic + Future Mix
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTargetSlugs(['boomers', 'genx', 'millennials', 'genz'])}
+                    className="rounded-lg border px-2.5 py-1 text-xs font-semibold hover:border-[var(--accent)]"
+                    style={{ borderColor: 'var(--border-color)', backgroundColor: 'var(--bg-elevated)' }}
+                  >
+                    Living Adults
+                  </button>
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="genos-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold"
-              >
-                {loading ? (
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles size={16} aria-hidden="true" />
-                )}
-                <span>{loading ? 'Adapting...' : `Shift Tone (${targetSlugs.length})`}</span>
-              </button>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap gap-2">
+                  {generations.map((gen) => {
+                    const active = targetSlugs.includes(gen.slug);
+                    return (
+                      <button
+                        key={gen.slug}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleTarget(gen.slug)}
+                        className="min-h-[38px] rounded-full border px-3 py-1 text-sm font-bold transition-colors"
+                        style={{
+                          borderColor: active ? gen.badgeColor : 'var(--border-color)',
+                          backgroundColor: active ? gen.badgeColor : 'var(--bg-elevated)',
+                          color: active ? '#fff' : 'var(--text-primary)',
+                        }}
+                      >
+                        {gen.shortName}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="genos-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold"
+                >
+                  {loading ? (
+                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles size={16} aria-hidden="true" />
+                  )}
+                  <span>{loading ? 'Adapting...' : `Shift Tone (${targetSlugs.length})`}</span>
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -188,7 +214,7 @@ export default function TranslatorPage() {
       {!loading && result && (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {result.translations?.map((t) => (
-            <SpotlightCard key={t.generationSlug} className="p-5">
+            <SpotlightCard key={t.generationSlug} accentColor={t.badgeColor} className="p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <EraAvatar slug={t.generationSlug} color={t.badgeColor} size="sm" />

@@ -74,7 +74,7 @@ export default function FutureLabPage() {
         </div>
       </div>
 
-      <SpotlightCard className="p-5 sm:p-6">
+      <SpotlightCard accentColor={activeMeta.color} className="p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-1.5">
             <span
@@ -147,7 +147,7 @@ export default function FutureLabPage() {
               <div key={s.key} className="genos-elevated min-w-0 p-4">
                 <div className="mb-1.5 flex flex-wrap justify-between gap-2 text-sm font-bold">
                   <label htmlFor={`slider-${s.key}`}>{s.label}</label>
-                  <span>{sliders[s.key]}%</span>
+                  <span>{sliders[s.key]}% adoption</span>
                 </div>
                 <input
                   id={`slider-${s.key}`}
@@ -231,6 +231,47 @@ export default function FutureLabPage() {
               );
             })}
           </div>
+
+          {(activeScenario.emergingRoles?.length > 0 || activeScenario.riskWatchouts?.length > 0) && (
+            <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2" style={{ borderColor: 'var(--border-color)' }}>
+              {activeScenario.emergingRoles?.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+                    Emerging Everyday Roles
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {activeScenario.emergingRoles.map((role) => (
+                      <span
+                        key={role}
+                        className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
+                        style={{
+                          borderColor: 'var(--border-color)',
+                          backgroundColor: 'var(--bg-elevated)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        {role}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {activeScenario.riskWatchouts?.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                    Social Trade-Offs to Watch
+                  </p>
+                  <ul className="space-y-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+                    {activeScenario.riskWatchouts.map((rw) => (
+                      <li key={rw} className="break-words">
+                        • {rw}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,8 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { DNA_QUESTIONS } from '../data/dnaQuestions.js';
-import { Generation } from '../models/Generation.js';
-import { DnaProfile } from '../models/DnaProfile.js';
+import { generationsRepo, dnaRepo } from '../db/repository.js';
 import { computeBehavioralDna } from '../services/dnaScoring.js';
 import { generateDnaNarrative } from '../services/aiEngine.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
@@ -27,11 +26,11 @@ router.post('/analyze', optionalAuth, async (req, res, next) => {
     }
 
     const { displayName, birthYear, answers } = parsed.data;
-    const generations = await Generation.find().sort({ rank: 1 }).select('-embedding');
+    const generations = await generationsRepo.findAllSorted();
     const scored = computeBehavioralDna(birthYear, answers, generations);
     const narrative = await generateDnaNarrative(scored);
 
-    const saved = await DnaProfile.create({
+    const saved = await dnaRepo.create({
       displayName: displayName?.trim() || req.user?.name || 'Guest Explorer',
       birthYear,
       chronologicalSlug: scored.chronologicalSlug,
@@ -65,67 +64,8 @@ router.post('/analyze', optionalAuth, async (req, res, next) => {
  */
 router.get('/analytics', async (_req, res, next) => {
   try {
-    const [stats] = await DnaProfile.aggregate([
-      {
-        $facet: {
-          summary: [
-            {
-              $group: {
-                _id: null,
-                totalProfiles: { $sum: 1 },
-                avgDriftYears: { $avg: '$eraDriftYears' },
-                avgAiReadiness: { $avg: '$behavioralScores.aiReadiness' },
-                avgAutonomy: { $avg: '$behavioralScores.autonomyDrive' },
-                avgDigitalNative: { $avg: '$behavioralScores.digitalNative' },
-                avgInstitutionalTrust: { $avg: '$behavioralScores.institutionalTrust' },
-              },
-            },
-          ],
-          cuspBreakdown: [
-            { $group: { _id: '$cuspStatus', count: { $sum: 1 } } },
-          ],
-          byChronological: [
-            {
-              $group: {
-                _id: '$chronologicalName',
-                count: { $sum: 1 },
-                avgAi: { $avg: '$behavioralScores.aiReadiness' },
-              },
-            },
-            { $sort: { count: -1 } },
-          ],
-          byDominantBehavioral: [
-            { $group: { _id: '$dominantBehavioralName', count: { $sum: 1 } } },
-            { $sort: { count: -1 } },
-          ],
-          recentProfiles: [
-            { $sort: { createdAt: -1 } },
-            { $limit: 8 },
-            {
-              $project: {
-                displayName: 1,
-                birthYear: 1,
-                chronologicalName: 1,
-                dominantBehavioralName: 1,
-                cuspStatus: 1,
-                eraDriftYears: 1,
-                archetypeTitle: 1,
-                dnaBreakdown: 1,
-                createdAt: 1,
-              },
-            },
-          ],
-        },
-      },
-    ]);
-
-    res.json({
-      summary: stats?.summary?.[0] || { totalProfiles: 0, avgDriftYears: 0 },
-      cuspBreakdown: stats?.cuspBreakdown || [],
-      byChronological: stats?.byChronological || [],
-      byDominantBehavioral: stats?.byDominantBehavioral || [],
-      recentProfiles: stats?.recentProfiles || [],
-    });
+    const stats = await dnaRepo.getAnalytics();
+    res.json(stats);
   } catch (err) {
     next(err);
   }
@@ -133,7 +73,7 @@ router.get('/analytics', async (_req, res, next) => {
 
 router.get('/my', requireAuth, async (req, res, next) => {
   try {
-    const profiles = await DnaProfile.find({ userId: req.user.id }).sort({ createdAt: -1 }).limit(20);
+    const profiles = await dnaRepo.findByUser(req.user.id, 20);
     res.json({ profiles });
   } catch (err) {
     next(err);

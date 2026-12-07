@@ -1,13 +1,15 @@
-import { Generation } from '../models/Generation.js';
-import { Debate } from '../models/Debate.js';
-import { DnaProfile } from '../models/DnaProfile.js';
-import { StressTest } from '../models/StressTest.js';
-import { ScenarioForecast } from '../models/ScenarioForecast.js';
+import {
+  generationsRepo,
+  debatesRepo,
+  dnaRepo,
+  stressRepo,
+  scenariosRepo,
+} from '../db/repository.js';
 import { GENERATIONS_SEED } from './generationsSeed.js';
 import { computeLocalEmbedding } from '../services/vectorService.js';
 
 export async function seedDatabaseIfEmpty() {
-  const genCount = await Generation.countDocuments();
+  const genCount = await generationsRepo.count();
   if (genCount === 0) {
     const docs = GENERATIONS_SEED.map((gen) => {
       const corpus = [
@@ -26,13 +28,13 @@ export async function seedDatabaseIfEmpty() {
         embedding: computeLocalEmbedding(corpus),
       };
     });
-    await Generation.insertMany(docs);
+    await generationsRepo.insertMany(docs);
     console.log(`[GenOS Seed] Inserted ${docs.length} generations (Lost -> Delta)`);
   }
 
-  const debateCount = await Debate.countDocuments();
+  const debateCount = await debatesRepo.count();
   if (debateCount === 0) {
-    await Debate.insertMany([
+    await debatesRepo.insertMany([
       {
         topic: 'Should an early-career builder choose a stable institution or join a small AI startup?',
         category: 'Career & Risk',
@@ -150,9 +152,9 @@ export async function seedDatabaseIfEmpty() {
     ]);
   }
 
-  const dnaCount = await DnaProfile.countDocuments();
+  const dnaCount = await dnaRepo.count();
   if (dnaCount === 0) {
-    await DnaProfile.insertMany([
+    await dnaRepo.insertMany([
       {
         displayName: 'Maya (Zillennial Cusp)',
         birthYear: 1996,
@@ -264,9 +266,9 @@ export async function seedDatabaseIfEmpty() {
     ]);
   }
 
-  const stressCount = await StressTest.countDocuments();
+  const stressCount = await stressRepo.count();
   if (stressCount === 0) {
-    await StressTest.create({
+    await stressRepo.create({
       title: 'Sample: Senior Full-Stack Role Pitch',
       category: 'job_posting',
       inputText:
@@ -321,9 +323,9 @@ export async function seedDatabaseIfEmpty() {
     });
   }
 
-  const forecastCount = await ScenarioForecast.countDocuments();
+  const forecastCount = await scenariosRepo.count();
   if (forecastCount === 0) {
-    await ScenarioForecast.create({
+    await scenariosRepo.create({
       targetGeneration: 'beta',
       targetName: 'Generation Beta',
       yearWindow: '2025–2039',

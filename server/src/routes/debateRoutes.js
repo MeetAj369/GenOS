@@ -1,7 +1,6 @@
 import express from 'express';
 import { z } from 'zod';
-import { Debate } from '../models/Debate.js';
-import { Generation } from '../models/Generation.js';
+import { generationsRepo, debatesRepo } from '../db/repository.js';
 import { generateCouncilDebate } from '../services/aiEngine.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
@@ -16,7 +15,7 @@ const DebateInputSchema = z.object({
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 20, 50);
-    const debates = await Debate.find({ isPublic: true }).sort({ createdAt: -1 }).limit(limit);
+    const debates = await debatesRepo.findPublic(limit);
     res.json({ debates });
   } catch (err) {
     next(err);
@@ -45,9 +44,7 @@ router.post('/stream', optionalAuth, async (req, res) => {
   };
 
   try {
-    const generations = await Generation.find({ slug: { $in: participants } })
-      .sort({ rank: 1 })
-      .select('-embedding');
+    const generations = await generationsRepo.findAllSorted({ slugs: participants });
 
     if (generations.length < 2) {
       sendEvent('error', { error: 'At least 2 valid generations must be selected.' });
@@ -70,7 +67,7 @@ router.post('/stream', optionalAuth, async (req, res) => {
     await new Promise((r) => setTimeout(r, 180));
     sendEvent('synthesis', { synthesis: result.synthesis, aiMode: result.aiMode });
 
-    const saved = await Debate.create({
+    const saved = await debatesRepo.create({
       topic,
       category: category || 'Cross-Era Debate',
       participants: generations.map((g) => g.slug),
@@ -97,16 +94,14 @@ router.post('/', optionalAuth, async (req, res, next) => {
       return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid debate payload' });
     }
     const { topic, category, participants } = parsed.data;
-    const generations = await Generation.find({ slug: { $in: participants } })
-      .sort({ rank: 1 })
-      .select('-embedding');
+    const generations = await generationsRepo.findAllSorted({ slugs: participants });
 
     if (generations.length < 2) {
       return res.status(400).json({ error: 'Select at least 2 valid generations.' });
     }
 
     const result = await generateCouncilDebate(topic, generations);
-    const debate = await Debate.create({
+    const debate = await debatesRepo.create({
       topic,
       category: category || 'Cross-Era Debate',
       participants: generations.map((g) => g.slug),
@@ -126,11 +121,7 @@ router.post('/', optionalAuth, async (req, res, next) => {
 
 router.post('/:id/upvote', async (req, res, next) => {
   try {
-    const debate = await Debate.findByIdAndUpdate(
-      req.params.id,
-      { $inc: { upvotes: 1 } },
-      { new: true }
-    );
+    const debate = await debatesRepo.upvoteById(req.params.id);
     if (!debate) return res.status(404).json({ error: 'Debate not found' });
     return res.json({ debate });
   } catch (err) {
@@ -140,12 +131,12 @@ router.post('/:id/upvote', async (req, res, next) => {
 
 router.delete('/:id', requireAuth, async (req, res, next) => {
   try {
-    const debate = await Debate.findById(req.params.id);
+    const debate = await debatesRepo.findById(req.params.id);
     if (!debate) return res.status(404).json({ error: 'Debate not found' });
     if (debate.userId && debate.userId.toString() !== req.user.id) {
       return res.status(403).json({ error: 'Not authorized to delete this debate' });
     }
-    await debate.deleteOne();
+    await debatesRepo.deleteById(req.params.id);
     return res.json({ deleted: true });
   } catch (err) {
     next(err);

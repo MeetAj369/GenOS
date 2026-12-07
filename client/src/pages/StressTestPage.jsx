@@ -77,15 +77,15 @@ export default function StressTestPage() {
 
   return (
     <div className="mx-auto max-w-5xl min-w-0 space-y-6">
-      <SpotlightCard className="p-5 sm:p-6">
+      <SpotlightCard accentColor="#1d5fa3" className="p-5 sm:p-6">
         <div className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-1.5">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold"
-                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white"
+                style={{ backgroundColor: '#1d5fa3' }}
               >
-                <ShieldAlert size={14} aria-hidden="true" /> Message &amp; Tone Check
+                <ShieldAlert size={13} aria-hidden="true" /> Message &amp; Tone Check
               </span>
               <h1 className="font-display text-2xl font-bold sm:text-3xl">Message Check</h1>
               <p className="text-base" style={{ color: 'var(--text-muted)' }}>
@@ -134,7 +134,11 @@ export default function StressTestPage() {
               }}
             />
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                Target audiences (select 2 to 6 · Selected: {targetSlugs.length}/6)
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap gap-2">
                 {generations.map((g) => {
                   const active = targetSlugs.includes(g.slug);
@@ -169,6 +173,7 @@ export default function StressTestPage() {
                 )}
                 <span>{loading ? 'Checking...' : 'Check Message'}</span>
               </button>
+              </div>
             </div>
 
             {error && (
@@ -197,17 +202,45 @@ export default function StressTestPage() {
 
       {!initialLoading && !loading && activeReport && (
         <section className="space-y-4">
-          <SpotlightCard className="p-5">
+          <SpotlightCard
+            accentColor={
+              activeReport.overallHarmonyScore >= 70
+                ? '#15803d'
+                : activeReport.overallHarmonyScore >= 45
+                ? '#b45309'
+                : '#b91c1c'
+            }
+            className="p-5"
+          >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-sm font-bold" style={{ color: 'var(--text-muted)' }}>
-                  Estimated All-Ages Resonance
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-bold" style={{ color: 'var(--text-muted)' }}>
+                    Estimated All-Ages Resonance
+                  </p>
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white"
+                    style={{
+                      backgroundColor:
+                        activeReport.overallHarmonyScore >= 70
+                          ? '#15803d'
+                          : activeReport.overallHarmonyScore >= 45
+                          ? '#b45309'
+                          : '#b91c1c',
+                    }}
+                  >
+                    {activeReport.overallHarmonyScore >= 70
+                      ? 'Strong Cross-Era Fit'
+                      : activeReport.overallHarmonyScore >= 45
+                      ? 'Mixed Tone'
+                      : 'High Friction Risk'}
+                  </span>
+                </div>
                 <p className="font-display text-3xl font-bold" style={{ color: 'var(--accent)' }}>
                   {activeReport.overallHarmonyScore}/100
                 </p>
                 <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                  Scores are directional estimates based on wording patterns and generational tone guidelines.
+                  Rough directional estimate based on wording patterns and generational communication preferences.
                 </p>
               </div>
               <div className="h-3 w-full max-w-xs overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-elevated)' }}>
@@ -223,7 +256,7 @@ export default function StressTestPage() {
             {activeReport.cohortScores?.map((c) => {
               const txtColor = safeTextColor(c.generationSlug, c.color);
               return (
-                <SpotlightCard key={c.generationSlug} className="p-5">
+                <SpotlightCard key={c.generationSlug} accentColor={c.color} className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       <EraAvatar slug={c.generationSlug} color={c.color} size="sm" />
@@ -238,10 +271,15 @@ export default function StressTestPage() {
                       ~{c.resonanceScore}%
                     </span>
                   </div>
-                  <p className="mt-3 text-base leading-relaxed break-words" style={{ color: 'var(--text-muted)' }}>
+                  {c.resonanceDrivers?.[0] && (
+                    <p className="mt-3 text-sm leading-relaxed break-words" style={{ color: 'var(--text-muted)' }}>
+                      <strong style={{ color: 'var(--text-primary)' }}>Strength:</strong> {c.resonanceDrivers[0]}
+                    </p>
+                  )}
+                  <p className="mt-2 text-sm sm:text-base leading-relaxed break-words" style={{ color: 'var(--text-muted)' }}>
                     <strong style={{ color: 'var(--text-primary)' }}>Watchout:</strong> {c.frictionFlags?.[0]}
                   </p>
-                  <p className="mt-1.5 text-base leading-relaxed break-words" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mt-1.5 text-sm sm:text-base leading-relaxed break-words" style={{ color: 'var(--text-muted)' }}>
                     <strong style={{ color: txtColor }}>Tip:</strong> {c.suggestedEdit}
                   </p>
                 </SpotlightCard>

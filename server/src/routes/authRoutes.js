@@ -1,7 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { User } from '../models/User.js';
+import { usersRepo } from '../db/repository.js';
 import { requireAuth, signToken } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -25,13 +25,13 @@ router.post('/register', async (req, res, next) => {
       return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid registration data' });
     }
     const { name, email, password, birthYear } = parsed.data;
-    const existing = await User.findOne({ email: email.toLowerCase() });
+    const existing = await usersRepo.findByEmail(email.toLowerCase());
     if (existing) {
       return res.status(409).json({ error: 'An account with this email already exists' });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await User.create({
+    const user = await usersRepo.create({
       name,
       email: email.toLowerCase(),
       passwordHash,
@@ -61,7 +61,7 @@ router.post('/login', async (req, res, next) => {
       return res.status(400).json({ error: 'Valid email and password are required' });
     }
     const { email, password } = parsed.data;
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await usersRepo.findByEmail(email.toLowerCase());
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -88,7 +88,7 @@ router.post('/login', async (req, res, next) => {
 
 router.get('/me', requireAuth, async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id).select('-passwordHash');
+    const user = await usersRepo.findById(req.user.id);
     if (!user) return res.status(404).json({ error: 'User not found' });
     return res.json({
       user: {
@@ -107,12 +107,7 @@ router.get('/me', requireAuth, async (req, res, next) => {
 router.patch('/preferences', requireAuth, async (req, res, next) => {
   try {
     const { preferredEraSlug, birthYear } = req.body;
-    const update = {};
-    if (typeof preferredEraSlug === 'string') update.preferredEraSlug = preferredEraSlug;
-    if (birthYear && Number(birthYear) >= 1883 && Number(birthYear) <= 2069) {
-      update.birthYear = Number(birthYear);
-    }
-    const user = await User.findByIdAndUpdate(req.user.id, update, { new: true }).select('-passwordHash');
+    const user = await usersRepo.updatePreferences(req.user.id, { preferredEraSlug, birthYear });
     return res.json({ user });
   } catch (err) {
     next(err);

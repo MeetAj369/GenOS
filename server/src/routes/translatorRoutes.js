@@ -1,6 +1,6 @@
 import express from 'express';
 import { z } from 'zod';
-import { Generation } from '../models/Generation.js';
+import { generationsRepo } from '../db/repository.js';
 import { translateAcrossEras } from '../services/aiEngine.js';
 
 const router = express.Router();
@@ -18,9 +18,7 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ error: 'Provide a message (4–1200 chars) and 1–6 target generations.' });
     }
     const { message, sourceSlug, targetSlugs } = parsed.data;
-    const targets = await Generation.find({ slug: { $in: targetSlugs } })
-      .sort({ rank: 1 })
-      .select('-embedding');
+    const targets = await generationsRepo.findAllSorted({ slugs: targetSlugs });
 
     if (targets.length === 0) {
       return res.status(400).json({ error: 'No matching target generations found.' });

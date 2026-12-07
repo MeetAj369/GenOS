@@ -92,14 +92,14 @@ export default function CouncilPage() {
 
   return (
     <div className="mx-auto max-w-6xl min-w-0 space-y-6">
-      <SpotlightCard className="p-5 sm:p-6">
+      <SpotlightCard accentColor="#136f67" className="p-5 sm:p-6">
         <div className="space-y-4">
           <div className="space-y-1.5">
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold"
-              style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white"
+              style={{ backgroundColor: '#136f67' }}
             >
-              <MessagesSquare size={14} aria-hidden="true" /> Multi-Era Perspectives
+              <MessagesSquare size={13} aria-hidden="true" /> Multi-Era Perspectives
             </span>
             <h1 className="font-display text-2xl font-bold sm:text-3xl">Roundtable</h1>
             <p className="text-base" style={{ color: 'var(--text-muted)' }}>
@@ -112,21 +112,24 @@ export default function CouncilPage() {
               Starter questions:
             </p>
             <div className="flex flex-wrap gap-2">
-              {STARTER_TOPICS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTopic(t)}
-                  className="min-h-[38px] max-w-full rounded-lg border px-3 py-1.5 text-left text-sm font-medium break-words whitespace-normal"
-                  style={{
-                    borderColor: 'var(--border-color)',
-                    backgroundColor: 'var(--bg-elevated)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {t}
-                </button>
-              ))}
+              {STARTER_TOPICS.map((t) => {
+                const chosen = topic.trim() === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTopic(t)}
+                    className="min-h-[38px] max-w-full rounded-xl border px-3 py-1.5 text-left text-sm font-medium break-words whitespace-normal transition-colors"
+                    style={{
+                      borderColor: chosen ? 'var(--accent)' : 'var(--border-color)',
+                      backgroundColor: chosen ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -161,26 +164,31 @@ export default function CouncilPage() {
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {generations.map((gen) => {
-                const active = selectedSlugs.includes(gen.slug);
-                return (
-                  <button
-                    key={gen.slug}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleSlug(gen.slug)}
-                    className="min-h-[38px] rounded-full border px-3 py-1 text-sm font-bold transition-colors"
-                    style={{
-                      borderColor: active ? gen.badgeColor : 'var(--border-color)',
-                      backgroundColor: active ? gen.badgeColor : 'var(--bg-elevated)',
-                      color: active ? '#fff' : 'var(--text-primary)',
-                    }}
-                  >
-                    {gen.shortName}
-                  </button>
-                );
-              })}
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                Select 2 to 6 participating generations (Selected: {selectedSlugs.length}/6)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {generations.map((gen) => {
+                  const active = selectedSlugs.includes(gen.slug);
+                  return (
+                    <button
+                      key={gen.slug}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleSlug(gen.slug)}
+                      className="min-h-[38px] rounded-full border px-3 py-1 text-sm font-bold transition-colors"
+                      style={{
+                        borderColor: active ? gen.badgeColor : 'var(--border-color)',
+                        backgroundColor: active ? gen.badgeColor : 'var(--bg-elevated)',
+                        color: active ? '#fff' : 'var(--text-primary)',
+                      }}
+                    >
+                      {gen.shortName}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {error && (
@@ -211,7 +219,7 @@ export default function CouncilPage() {
         <section className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {liveResponses.map((r) => (
-              <SpotlightCard key={r.generationSlug} className="p-5">
+              <SpotlightCard key={r.generationSlug} accentColor={r.badgeColor} className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <EraAvatar slug={r.generationSlug} color={r.badgeColor} size="sm" />
@@ -223,13 +231,26 @@ export default function CouncilPage() {
                     </div>
                   </div>
                   <span
-                    className="max-w-full rounded-lg px-2.5 py-0.5 text-sm font-bold text-white break-words"
+                    className="max-w-full rounded-lg px-2.5 py-0.5 text-xs font-bold text-white break-words"
                     style={{ backgroundColor: r.badgeColor }}
                   >
                     {r.stance}
                   </span>
                 </div>
                 <p className="mt-3 text-base leading-relaxed break-words">{r.argument}</p>
+                {r.eraQuote && (
+                  <blockquote
+                    className="genos-elevated mt-3 border-l-4 p-3 text-sm italic break-words"
+                    style={{ borderLeftColor: r.badgeColor, color: 'var(--text-muted)' }}
+                  >
+                    “{r.eraQuote}”
+                  </blockquote>
+                )}
+                {r.keyPriority && (
+                  <p className="mt-2.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+                    Priority: {r.keyPriority}
+                  </p>
+                )}
               </SpotlightCard>
             ))}
           </div>

@@ -798,10 +798,18 @@ export default function ExplorerPage({ onNavigate }) {
             <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-3">
               <div className="genos-elevated min-w-0 p-3">
                 <span className="block text-xs font-bold uppercase tracking-wider" style={{ color: eraTextColor(scrubMatch.generation) }}>
-                  Defining Event
+                  Key Milestone
                 </span>
                 <p className="mt-1 break-words font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {scrubMatch.generation.definingEvents?.[0] || scrubMatch.generation.tagline}
+                  {(() => {
+                    const list = scrubMatch.generation.historicalMilestones || [];
+                    if (!list.length) return scrubMatch.generation.tagline;
+                    const targetAgeYear = scrubYear + 18;
+                    const closest = list.reduce((best, item) =>
+                      Math.abs(item.year - targetAgeYear) < Math.abs(best.year - targetAgeYear) ? item : best
+                    );
+                    return `${closest.year}: ${closest.event}`;
+                  })()}
                 </p>
               </div>
               <div className="genos-elevated min-w-0 p-3">
@@ -809,7 +817,9 @@ export default function ExplorerPage({ onNavigate }) {
                   Key Technology
                 </span>
                 <p className="mt-1 break-words font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {scrubMatch.generation.techPillars?.slice(0, 3).join(' · ')}
+                  {scrubMatch.generation.techArtifacts?.slice(0, 3).join(' · ') ||
+                    scrubMatch.generation.communicationMedium ||
+                    scrubMatch.generation.eraDescriptor}
                 </p>
               </div>
               <div className="genos-elevated min-w-0 p-3">
@@ -817,7 +827,10 @@ export default function ExplorerPage({ onNavigate }) {
                   Culture &amp; Music
                 </span>
                 <p className="mt-1 break-words font-medium" style={{ color: 'var(--text-primary)' }}>
-                  {scrubMatch.generation.musicVibe}
+                  {scrubMatch.generation.music || scrubMatch.generation.communicationMedium}
+                  {scrubMatch.generation.slangLexicon?.[0]?.term
+                    ? ` · Slang: "${scrubMatch.generation.slangLexicon[0].term}"`
+                    : ''}
                 </p>
               </div>
             </div>
